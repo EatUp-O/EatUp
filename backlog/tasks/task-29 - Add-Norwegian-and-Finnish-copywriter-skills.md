@@ -1,11 +1,11 @@
 ---
 id: TASK-29
 title: Add Norwegian and Finnish copywriter skills
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-29T13:40:00Z'
-updated_date: '2026-11-29T13:45:00Z'
+updated_date: '2026-11-29T13:50:00Z'
 labels:
   - factory
   - i18n
@@ -22,10 +22,10 @@ Agents write the nb and fi UI text themselves while building a ticket and only f
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A norwegian-copywriter and a finnish-copywriter skill exist in .claude/skills, each running as its own agent (context: fork), rewriting only the given or changed keys in its own dictionary and reporting key, English, before, after and why
-- [ ] #2 The skills keep keys, types, placeholders and plural logic intact and use the established food-label terms of each language
-- [ ] #3 agent-run and AGENTS.md say that new or changed nb/fi text goes through these skills before the local review
-- [ ] #4 Tried on real text: each skill run on PR #42's new keys, with its report saved in the task notes
+- [x] #1 A norwegian-copywriter and a finnish-copywriter skill exist in .claude/skills, each running as its own agent (context: fork), rewriting only the given or changed keys in its own dictionary and reporting key, English, before, after and why
+- [x] #2 The skills keep keys, types, placeholders and plural logic intact and use the established food-label terms of each language
+- [x] #3 agent-run and AGENTS.md say that new or changed nb/fi text goes through these skills before the local review
+- [x] #4 Tried on real text: each skill run on PR #42's new keys, with its report saved in the task notes
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -70,4 +70,17 @@ finnish-copywriter (fi.ts unchanged; typecheck `tsc -b` passed)
 | urgency.Later (neighbour) | Later | Myöhemmin | Myöhemmin | kept: no clash. |
 
 For a native speaker: "Syö nyt" or "Syö heti" (a little more urgent, may suit the group after "Throw away" and "Check the package").
+
+Evidence per AC:
+- AC #1: .claude/skills/norwegian-copywriter and finnish-copywriter, `context: fork`, step 1 limits the keys to the input or the diff against origin/main, step 4 edits only the own dictionary, step 5 reports key/English/before/after/why. After PR round 1 the tools are scoped: Edit(web/src/i18n/nb.ts|fi.ts), Bash(git diff:*), Bash(npm run typecheck).
+- AC #2: step 4 keeps keys, types, placeholders, plural choices and the file comment; step 3 names the food-label terms (Best før, Siste forbruksdag, Se, lukt, smak; Parasta ennen, Viimeinen käyttöpäivä, Katso, haista, maista). Note: the trial changed no value, so the edit path itself is untested (Low finding, left for the user).
+- AC #3: agent-run step 2.4 and the AGENTS.md project note on UI text.
+- AC #4: full trial tables above.
+Reviews: local round 1 Medium (summarised reports) fixed; local round 2 clean. PR #43 round 1 Medium (unrestricted Bash/Edit) fixed; round 2 complete at the fix commit, implemented, 0 open High/Medium, CI green, no Arnica findings. Lows left for the user: edit path never exercised; rerunning without input can rewrite translations the user already settled.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Added norwegian-copywriter and finnish-copywriter skills. Each runs as its own agent, rewrites only the given or changed keys in its own dictionary (tool scope limited to that file, git diff and the typecheck), uses each language's food-label words, and reports key, English, before, after and why plus choices for a native speaker. agent-run and AGENTS.md send new or changed nb/fi text through them before the local review; the user still reviews translations. Tried on PR #42's new keys: both kept the texts as natural. Follow-ups: the edit path is untested until a skill changes a value (next: PR #42's rerun), and a rerun without input could rewrite translations the user already settled.
+<!-- SECTION:FINAL_SUMMARY:END -->
