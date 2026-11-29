@@ -126,16 +126,17 @@ test('the "eating soon" banner shows every name in full', async ({ page, request
   })
 })
 
-test('food past its date: check the best-before food, throw out the rest', async ({ page, request }) => {
-  await addItem(request, 'Kimchi', -1)
+test('food past its date: check the best-before food, throw out the rest', async ({ page }) => {
   const throwAway = group(page, text.urgency.Expired)
+  const checkThePackage = group(page, text.urgency.CheckPackage)
   const eatToday = group(page, text.urgency.Today)
 
-  await test.step('use-by and unknown food are to throw away, best-before food to eat after a check', async () => {
+  await test.step('use-by food is to throw away, unknown food to check the package, best-before food to eat after a check', async () => {
     await page.goto('/')
     await expect(row(throwAway, 'Chicken')).toBeVisible()
     await expect(row(throwAway, 'Chicken').getByText(text.inventory.checkPackage)).toHaveCount(0)
-    await expect(row(throwAway, 'Kimchi').getByText(text.inventory.checkPackage)).toBeVisible()
+    await expect(row(checkThePackage, 'Kimchi').getByText(text.inventory.checkPackage)).toBeVisible()
+    await expect(row(throwAway, 'Kimchi')).toHaveCount(0)
     await expect(row(eatToday, 'Yoghurt').getByText(text.pastBestBefore(-1))).toBeVisible()
     await expect(row(eatToday, 'Yoghurt').getByText(text.inventory.lookSmellTaste)).toBeVisible()
     await screenshot(page, 'past-date-groups')
@@ -152,7 +153,7 @@ test('food past its date: check the best-before food, throw out the rest', async
 
   await test.step('switching the unknown food to best before moves it to the food to eat after a check', async () => {
     await visible(page.getByRole('link', { name: text.nav.food })).click()
-    await row(throwAway, 'Kimchi').getByRole('link').click()
+    await row(checkThePackage, 'Kimchi').getByRole('link').click()
     await expect(kindButton(page, 'UseBy')).toHaveAttribute('aria-pressed', 'true')
     await kindButton(page, 'BestBefore').click()
     await screenshot(page, 'past-date-kimchi-best-before')
