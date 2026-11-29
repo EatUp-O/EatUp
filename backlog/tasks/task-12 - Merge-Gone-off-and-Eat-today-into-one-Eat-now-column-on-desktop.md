@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T12:49:00Z'
+updated_date: '2026-11-29T12:50:00Z'
 labels:
   - frontend
   - design
@@ -47,3 +47,9 @@ Research (Qodo PR history #31, #32, #41 + local code): groups come from the back
 3. Flow walk: seed Kimchi in the kitchen, new step for the two rows and the dashed card; existing past-date steps change only after the product owner agrees (flow-walk rule).
 4. docs/decisions.md: new 2026-11-29 entry, annotate the 2026-11-02 and 2026-11-26 entries.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Blocked (PR #42, https://github.com/EatUp-O/EatUp/pull/42): implementation done and npm test/typecheck/lint pass; npm run walk passes 10 of 12. The existing flow-walk step 'use-by and unknown food are to throw away, best-before food to eat after a check' still expects Kimchi under 'Throw away :('; AC #4 moves it to 'Check the package'. The flow-walk rule says such a step changes only after the product owner agrees. Proposed: step 1 expects Kimchi under 'Check the package' (and not under 'Throw away :('), step 3 opens it from there, Kimchi comes from the kitchen seed. Question: may the agent change those two steps as proposed, or should they read differently? Reply /agent continue <answer> on PR #42 to resume.
+<!-- SECTION:NOTES:END -->
