@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-29T16:33:00Z'
-updated_date: '2026-11-29T16:34:00Z'
+updated_date: '2026-11-29T16:48:00Z'
 labels:
   - backend devops
 dependencies: []
@@ -27,6 +27,9 @@ Day 20 of the Qodo hackathon needs a scheduled synthetic check against a running
 - [ ] #4 CI builds the Docker image on every PR, so a broken Dockerfile fails CI
 - [ ] #5 `npm run dev`, `npm test` and the e2e tests work as before, and nothing needs Docker locally
 - [ ] #6 docs/decisions.md records the demo deploy as a deviation from PLAN.md § 0, and GETTING_STARTED.md says how the demo is deployed
+- [ ] #7 The demo container never sends daily notifications, since anyone could register a push endpoint there
+- [ ] #8 Barcode lookups are limited to 30 a minute for the whole app; one over the limit gets a 429 without calling Open Food Facts
+- [ ] #9 PLAN.md names the demo deploy as its one hosting and Docker exception
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -38,4 +41,6 @@ Day 20 of the Qodo hackathon needs a scheduled synthetic check against a running
 4. CI job: docker build, run with PORT=10000 and an empty data folder, curl /api/health, / (the app), /api/items (seeded demo items) and POST /api/dev/reset-demo-data (404 in Production).
 5. docs/decisions.md entry (deviation from PLAN.md § 0) and a GETTING_STARTED.md demo-deploy section.
 6. npm test, typecheck, lint, gen:api unchanged; Qodo local review; PR.
+
+7. Qodo local review round 1 (4 Medium), fixes checked by a planning agent: PLAN.md § 0, § 8, § 9 name the demo exception; docs say the fresh data comes from Render discarding the filesystem (docker restart keeps it); Push__EnableDailyJob=false in the Dockerfile, asserted in CI; ProductLookupLimit (built-in rate limiter, 30 a minute, one window) on GET /api/products/{barcode}, test red first.
 <!-- SECTION:PLAN:END -->
