@@ -34,6 +34,7 @@ builder.Services.AddHttpClient<IProductLookup, OpenFoodFactsLookup>(http =>
     // Open Food Facts asks every app to identify itself.
     http.DefaultRequestHeaders.UserAgent.ParseAdd("EatUp/0.1 (local food-waste app)");
 });
+builder.Services.AddProductLookupLimit();
 builder.Services.AddScoped<Pantry>();
 builder.Services.AddScoped<DailyCheck>();
 // npm run gen:api runs this file only to read the endpoints; it must never touch a real database or send reminders.
@@ -45,7 +46,9 @@ var app = builder.Build();
 
 if (!isGeneratingOpenApiDocument) await PrepareDatabaseAsync(app.Services);
 
+app.UseRateLimiter();
 app.MapEatUpApi();
+app.MapWebApp();
 
 app.Run();
 

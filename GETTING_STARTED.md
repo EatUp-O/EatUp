@@ -68,6 +68,14 @@ This prints a temporary `https://….trycloudflare.com` address you can open on 
 - On iPhone (iOS 16.4+), notifications only work after **Share → Add to Home Screen**, opening EatUp from the home screen.
 - Anyone with the address can use your local EatUp, so stop the tunnel when you're done.
 
+## Optional: a demo deploy
+
+The `Dockerfile` builds the web app and the API into one container, and CI checks that it starts. You don't need Docker on your own machine: a free host builds it from the repo. On [Render](https://render.com) (free, no card), choose **New → Web Service**, connect the repo, pick **Docker** and the **Free** plan; no settings or environment variables are needed. Caveats:
+
+- It holds demo data only. Data lives in the container, and Render's free plan discards it on every redeploy, restart and wake-up after 15 idle minutes, so the demo begins again with fresh demo data. (A container you restart yourself with `docker restart` keeps its data.)
+- There is no login, so anyone with the address can change the demo. Never put your own food there. The demo never sends notifications, and it looks up at most 30 barcodes a minute.
+- Name it as a demo (for example `eatup-demo`).
+
 ## Other commands
 
 | Command | What it does |

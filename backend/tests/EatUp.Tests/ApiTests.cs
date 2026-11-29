@@ -427,8 +427,13 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
 
     private class FakeProductLookup(ScannedProduct? product, Exception? failure = null) : IProductLookup
     {
-        public Task<ScannedProduct?> FindAsync(string barcode, Language language, CancellationToken cancellationToken) =>
-            failure is null ? Task.FromResult(product) : Task.FromException<ScannedProduct?>(failure);
+        public int Calls { get; private set; }
+
+        public Task<ScannedProduct?> FindAsync(string barcode, Language language, CancellationToken cancellationToken)
+        {
+            Calls++;
+            return failure is null ? Task.FromResult(product) : Task.FromException<ScannedProduct?>(failure);
+        }
     }
 
     private HttpClient ClientWithProducts(FakeProductLookup lookup) =>
@@ -461,5 +466,19 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
         var client = ClientWithProducts(new(null, new HttpRequestException("offline")));
 
         Assert.Equal(HttpStatusCode.BadGateway, (await client.GetAsync("/api/products/7038010000737")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Product_lookups_are_limited_per_minute_to_spare_Open_Food_Facts()
+    {
+        var lookup = new FakeProductLookup(null);
+        var client = ClientWithProducts(lookup);
+
+        for (var i = 0; i < ProductLookupLimit.PerMinute; i++)
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/products/7038010000737")).StatusCode);
+        var overTheLimit = await client.GetAsync("/api/products/7038010000737");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, overTheLimit.StatusCode);
+        Assert.Equal(ProductLookupLimit.PerMinute, lookup.Calls);
     }
 }

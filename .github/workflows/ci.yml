@@ -55,3 +55,40 @@ jobs:
             echo "::error::The committed API contract differs from npm run gen:api. Run it and commit both files."
             exit 1
           fi
+
+  demo-container:
+    name: Demo container builds and serves the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - run: docker build --tag eatup-demo .
+
+      # Like Render: the port comes in PORT and the data folder starts empty.
+      - name: Container starts with fresh demo data
+        run: |
+          docker run --detach --name eatup --env PORT=10000 --publish 10000:10000 eatup-demo
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://localhost:10000/api/health && exit 0
+            sleep 2
+          done
+          echo "::error::The container never answered /api/health."
+          exit 1
+
+      - name: Container serves the app, the API and the demo data, with dev endpoints and daily notifications off
+        run: |
+          curl --silent --fail http://localhost:10000/profile | grep --quiet 'id="root"' \
+            || { echo "::error::/profile did not return the web app."; exit 1; }
+          curl --silent --fail http://localhost:10000/api/items | grep --quiet '"name":"Yogurt"' \
+            || { echo "::error::/api/items has no demo data."; exit 1; }
+          dev_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST --header 'X-EatUp: 1' http://localhost:10000/api/dev/reset-demo-data)"
+          [ "$dev_status" = 404 ] || { echo "::error::Dev endpoints answer in the container (HTTP $dev_status)."; exit 1; }
+          docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' eatup | grep --quiet --line-regexp 'Push__EnableDailyJob=false' \
+            || { echo "::error::The container would send daily notifications to anyone's push endpoint."; exit 1; }
+
+      - name: Container log
+        if: always()
+        run: docker logs eatup || true

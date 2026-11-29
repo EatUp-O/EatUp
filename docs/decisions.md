@@ -2,6 +2,14 @@
 
 Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). Newest first.
 
+## 2026-11-29 · A demo deploy (TASK-31)
+
+- **Deviation from PLAN.md ("no hosting", "no new infrastructure")**: a demo of this hobby project, with test data only, on Render's free plan (no card), with the Dockerfile it needs; it gives the Qodo hackathon's Day 20 synthetic monitoring check a running deployment. PLAN.md § 0, § 8 and § 9 now name it as the one exception. Section 0 already allows a free host that wipes data; the app still runs fully locally, and nothing local needs Docker.
+- **One container serves the web app and the API**: the API serves the built web app from its web root and sends client routes to `index.html`, while an unknown `/api` path stays a 404. Under `npm run dev` the web root is empty, so nothing changes there.
+- **Demo data only, wiped by Render**: the database lives in the container, and Render's free plan discards the filesystem on every redeploy, restart and idle spin-down, so the demo starts again with fresh demo data. A container restarted with `docker restart` keeps its data. The API has no login, so the demo is public and editable; that is accepted for test data.
+- **The public demo sends no notifications** (`Push__EnableDailyJob=false` in the Dockerfile): anyone could register a push endpoint, and the daily job would send to all of them.
+- **Barcode lookups are limited to 30 a minute for the whole app**, locally too: each lookup calls Open Food Facts, which allows 100 product reads a minute, and on the public demo anyone could send them. One window for everyone, because behind a host's proxy every caller looks the same.
+
 ## 2026-11-29 · Five kitchen groups (TASK-12)
 
 - **Phone and desktop show the same five groups**: "Throw away :(", "Check the package", "Eat now", "Within 2 days" and "Later". This replaces the four groups kept on 2026-11-02. The product owner's rule (2026-11-26): nothing is desktop-only.
