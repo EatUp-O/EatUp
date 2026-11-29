@@ -74,7 +74,7 @@ The `Dockerfile` builds the web app and the API into one container, and CI check
 
 - It holds demo data only. Data lives in the container, and Render's free plan discards it on every redeploy, restart and wake-up after 15 idle minutes, so the demo begins again with fresh demo data. (A container you restart yourself with `docker restart` keeps its data.)
 - There is no login, so anyone with the address can change the demo. Never put your own food there. The demo never sends notifications, and it looks up at most 30 barcodes a minute.
-- Name it as a demo (for example `eatup-demo`) and delete the service when you no longer need it.
+- Name it as a demo (for example `eatup-demo`).
 
 ## Other commands
 

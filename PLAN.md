@@ -9,7 +9,7 @@
 
 This is a hobby project that should cost nothing.
 
-- **Everything runs on the developer's machine.** There is no hosting, deployment or server setup in this plan, in the MVP or after it. The one exception is a short-lived demo deploy on a free host for the Qodo hackathon (docs/decisions.md, 2026-11-29).
+- **Everything runs on the developer's machine.** There is no hosting, deployment or server setup in this plan, in the MVP or after it. The one exception is a demo deploy of this hobby project, with test data only, on a free host (docs/decisions.md, 2026-11-29).
 - If a feature truly needs something outside the machine, it must be **free and must not require registering a payment card**. Prefer tools with no account at all.
 - If a free hosted service is used later (e.g. a free tier that wipes data on deploy), that's acceptable. The app must keep working fully locally regardless.
 - Never add a dependency on a paid service. If a phase would need one, stop and ask the product owner.
@@ -259,4 +259,4 @@ POST   /api/dev/reset-demo-data         restores the demo user's items (dates re
 - No login in the MVP (single local user). Later: email + password, Google sign-in optional.
 - UI language: English only.
 - Flexitarian is a diet option.
-- Local-first, zero cost: no paid hosting or services; only free, no-card services where something external is unavoidable. No hosting plan for now, apart from the short-lived demo deploy in section 0 (product owner, 2026-11-29).
+- Local-first, zero cost: no paid hosting or services; only free, no-card services where something external is unavoidable. No hosting plan for now, apart from the demo deploy in section 0 (product owner, 2026-11-29).
