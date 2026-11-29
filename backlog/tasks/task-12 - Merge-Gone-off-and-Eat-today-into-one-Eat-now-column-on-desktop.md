@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T14:15:00Z'
+updated_date: '2026-11-29T14:16:00Z'
 labels:
   - frontend
   - design
@@ -55,11 +55,13 @@ Blocked (PR #42, https://github.com/EatUp-O/EatUp/pull/42): implementation done 
 
 Round 1 (PR #42): the product owner agreed to the walk step change ('/agent continue yes mark as check the package'). The past-date step now expects Kimchi under 'Check the package', not 'Throw away :(', and opens it from there. Checks: xUnit 297, Vitest 57, typecheck, lint pass; npm run walk 12/12 (phone Pixel 7, desktop 1440x900). Screenshots: kitchen, groups, past-date-groups, past-date-kimchi-to-check and eggs-eaten OK at both sizes; Throw away alone on its desktop row stretches to full width.
 
-Ready on PR #42 (https://github.com/EatUp-O/EatUp/pull/42). AC evidence: #1 walk steps kitchen + groups (phone and desktop) show the five headings; #2 ExpiryTests (best-before window -> Urgency.Today with LookSmellTaste) and the groups/past-date-groups screenshots (Yoghurt, Bread under Eat now); #3 walk step groups checks the dashed Throw away card and that the food to eat starts below the food to sort out; #4 Unknown_use_by_food_past_its_date_is_to_check_the_package_not_to_throw_away (-1, -30), Food_past_its_date_says_whether_to_check_it_or_throw_it_out, walk steps past-date-groups and past-date-kimchi-to-check; #5 walk 12/12 at Pixel 7 and 1440x900, docs/decisions.md 2026-11-29 entry. Quality gate: Qodo PR review complete at head, 0 findings; Arnica no findings; CI passed.
+Ready on PR #42 (https://github.com/EatUp-O/EatUp/pull/42). AC evidence: #1 walk steps kitchen + groups (phone and desktop) show the five headings; #2 ExpiryTests (best-before window -> Urgency.Today with LookSmellTaste) and the groups/past-date-groups screenshots (Yoghurt, Bread under Eat now); #3 walk step groups checks the dashed Throw away card and that the clean-up groups start below the food to eat; #4 Unknown_use_by_food_past_its_date_is_to_check_the_package_not_to_throw_away (-1, -30), Food_past_its_date_says_whether_to_check_it_or_throw_it_out, walk steps past-date-groups and past-date-kimchi-to-check; #5 walk 12/12 at Pixel 7 and 1440x900, docs/decisions.md 2026-11-29 entry. Quality gate: Qodo PR review complete at head, 0 findings; Arnica no findings; CI passed.
 
 PR #42 continue (product owner): merged main; norwegian-copywriter and finnish-copywriter kept urgency.CheckPackage and urgency.Today unchanged (nb: Sjekk pakken, Spis nå; fi: Tarkista pakkaus, Syö nyt); the kitchen now shows the food to eat first and the clean-up groups (Throw away, Check the package) after it, on phone and desktop. Checks: xUnit 297, Vitest 57, typecheck, lint; walk 12/12.
 
-Ready again on PR #42 (https://github.com/EatUp-O/EatUp/pull/42) after the product owner's continue: the walk step groups now checks that the clean-up groups start below the food to eat (the earlier note described the old order). Gate: Qodo review of the reorder commit complete, 3 Low findings left for the product owner; Arnica no findings; CI passed.
+Ready again on PR #42 (https://github.com/EatUp-O/EatUp/pull/42) after the product owner's continue: the walk step groups checks that the clean-up groups start below the food to eat. Gate: Qodo review of the reorder commit complete, 3 Low findings left for the product owner; Arnica no findings; CI passed.
+
+Product owner asked to fix two of the Low findings: a group alone on its desktop row now keeps the column width (grid auto-fill instead of auto-fit; walk step lone-group compares its width with Eat now), and the row order moved to web/src/lib/kitchenRows.ts, whose test checks every urgency has exactly one row so no food is left off the kitchen. The note on AC #3 now states the current order.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
