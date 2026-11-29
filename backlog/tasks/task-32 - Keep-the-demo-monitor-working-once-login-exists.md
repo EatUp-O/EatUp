@@ -1,0 +1,29 @@
+---
+id: TASK-32
+title: Keep the demo monitor working once login exists
+status: To Do
+assignee: []
+created_date: '2026-11-29T17:40:00Z'
+labels:
+  - devops testing
+dependencies:
+  - TASK-16
+priority: low
+ordinal: 25000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The demo deploy (TASK-31) is watched by a Checkly browser check every hour: it opens the kitchen without signing in and expects the test food in its groups (Baby spinach under Within 2 days, Cheddar under Later), and emails the product owner when that fails. Once accounts exist (TASK-16), the kitchen sits behind a login page, so the check would fail on every run. The demo is public and holds test data only, so it needs a test household and login that are safe to use there, and the credentials must never be in the repo or in the check code.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The demo deploy starts with a test household and login that hold the test food, seeded fresh on every start like today
+- [ ] #2 The test login credentials come from the host environment (Render), never from the repo, and are stored in Checkly as secret environment variables
+- [ ] #3 The Checkly check signs in as the test login first, in its own named step, then asserts the same kitchen groups as before
+- [ ] #4 A failed sign-in fails the check with a message that names the sign-in step, and the alert email still goes to the product owner
+- [ ] #5 New sign-ups can be turned off on the demo deploy, so strangers cannot create accounts on the public test environment
+- [ ] #6 GETTING_STARTED.md says how to set the test login on the host and in Checkly
+<!-- AC:END -->
