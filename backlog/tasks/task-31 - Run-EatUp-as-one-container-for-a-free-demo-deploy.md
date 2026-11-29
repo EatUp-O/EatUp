@@ -1,11 +1,11 @@
 ---
 id: TASK-31
 title: Run EatUp as one container for a free demo deploy
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-29T16:33:00Z'
-updated_date: '2026-11-29T16:48:00Z'
+updated_date: '2026-11-29T16:54:00Z'
 labels:
   - backend devops
 dependencies: []
@@ -21,15 +21,15 @@ Day 20 of the Qodo hackathon needs a scheduled synthetic check against a running
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A Dockerfile at the repo root builds the web app and the API into one image that serves both on the port the host gives in `PORT`
-- [ ] #2 The API serves the built web app: `/` and client routes such as `/profile` return the app, `/api` endpoints answer as before, and an unknown `/api` path is still a 404, not the app
-- [ ] #3 The container starts with an empty, writable data folder, migrates, seeds demo data and runs in Production mode (dev endpoints off)
-- [ ] #4 CI builds the Docker image on every PR, so a broken Dockerfile fails CI
-- [ ] #5 `npm run dev`, `npm test` and the e2e tests work as before, and nothing needs Docker locally
-- [ ] #6 docs/decisions.md records the demo deploy as a deviation from PLAN.md § 0, and GETTING_STARTED.md says how the demo is deployed
-- [ ] #7 The demo container never sends daily notifications, since anyone could register a push endpoint there
-- [ ] #8 Barcode lookups are limited to 30 a minute for the whole app; one over the limit gets a 429 without calling Open Food Facts
-- [ ] #9 PLAN.md names the demo deploy as its one hosting and Docker exception
+- [x] #1 A Dockerfile at the repo root builds the web app and the API into one image that serves both on the port the host gives in `PORT`
+- [x] #2 The API serves the built web app: `/` and client routes such as `/profile` return the app, `/api` endpoints answer as before, and an unknown `/api` path is still a 404, not the app
+- [x] #3 The container starts with an empty, writable data folder, migrates, seeds demo data and runs in Production mode (dev endpoints off)
+- [x] #4 CI builds the Docker image on every PR, so a broken Dockerfile fails CI
+- [x] #5 `npm run dev`, `npm test` and the e2e tests work as before, and nothing needs Docker locally
+- [x] #6 docs/decisions.md records the demo deploy as a deviation from PLAN.md § 0, and GETTING_STARTED.md says how the demo is deployed
+- [x] #7 The demo container never sends daily notifications, since anyone could register a push endpoint there
+- [x] #8 Barcode lookups are limited to 30 a minute for the whole app; one over the limit gets a 429 without calling Open Food Facts
+- [x] #9 PLAN.md names the demo deploy as its one hosting and Docker exception
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -44,3 +44,22 @@ Day 20 of the Qodo hackathon needs a scheduled synthetic check against a running
 
 7. Qodo local review round 1 (4 Medium), fixes checked by a planning agent: PLAN.md § 0, § 8, § 9 name the demo exception; docs say the fresh data comes from Render discarding the filesystem (docker restart keeps it); Push__EnableDailyJob=false in the Dockerfile, asserted in CI; ProductLookupLimit (built-in rate limiter, 30 a minute, one window) on GET /api/products/{barcode}, test red first.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidence per AC:
+- AC #1, #3, #4: the CI job Demo container builds and serves the app on PR #45 (run 46286402728) builds the Dockerfile on every PR, runs it with PORT=10000 and an empty data folder, gets /api/health, finds the seeded Yogurt in /api/items, and gets 404 from POST /api/dev/reset-demo-data (Production).
+- AC #2: WebAppTests (/ and /profile get the app, assets are files, /api/health is JSON, unknown /api paths are 404 not the app); 3 of them failed without MapWebApp. CI also gets the app from /profile in the container.
+- AC #5: WebAppTests.Without_a_built_web_app_nothing_but_the_api_is_served; npm test (306 xUnit + 60 Vitest), npm run e2e (12 passed), typecheck and lint pass; no Docker on the dev machine.
+- AC #6, #9: docs/decisions.md 2026-11-29 entry, GETTING_STARTED.md section Optional: a demo deploy, PLAN.md sections 0, 8 and 9.
+- AC #7: Push__EnableDailyJob=false in the Dockerfile; the CI job asserts it with docker inspect.
+- AC #8: ApiTests.Product_lookups_are_limited_per_minute_to_spare_Open_Food_Facts (red before the limiter was wired).
+Reviews: Qodo local review round 1 found 4 Medium (stale PLAN.md, the restart-wipe claim, push to strangers, product lookup flood), all fixed after a planning agent checked the plan; round 2 complete with nothing new. Qodo PR review complete at the PR head with 0 open findings; no Arnica comments.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+EatUp now runs as one container for a short-lived, nonproduction demo on the free plan of Render (Qodo hackathon Day 20). The root Dockerfile builds the web app and the API; the API serves the built web app (client routes get index.html, unknown /api paths stay 404) and maps nothing when there is no built app, so npm run dev is unchanged. A new CI job builds and smoke-tests the image, so no Docker is needed locally. Because the demo is public and has no login: it holds demo data only (Render wipes it on every restart and spin-down), never sends notifications, and barcode lookups are capped at 30 a minute for the whole app (locally too), so nobody can flood Open Food Facts through it. PLAN.md names the demo as its one hosting exception. Verified: 306 xUnit + 60 Vitest, 12 e2e, typecheck, lint, CI green including the container job, Qodo local and PR reviews with no open findings. Follow-up: delete the Render service after the evaluation.
+<!-- SECTION:FINAL_SUMMARY:END -->
