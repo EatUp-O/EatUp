@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T12:40:00Z'
+updated_date: '2026-11-29T12:49:00Z'
 labels:
   - frontend
   - design
@@ -37,3 +37,13 @@ Product owner decision (2026-11-29, Day 17 review of PR #32 / TASK-20): food the
 - [ ] #4 Food the catalogue does not know, past its date, shows under "Check the package" with its check-the-package advice, not under "Throw away :("; switching it to best before moves it to the food to eat
 - [ ] #5 The flow walk shows every group at phone and desktop size, and `docs/decisions.md` is updated
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Research (Qodo PR history #31, #32, #41 + local code): groups come from the backend Urgency enum (Expiry.FreshnessOf); unknown use-by food past its date was Urgency.Expired with ExpiryAdvice.CheckPackage; the web page grouped by urgency in one auto-fit grid; suggestions and the daily reminder use DaysLeft, not Urgency, so they are unaffected.
+1. Domain, test-first: new Urgency.CheckPackage for unknown use-by food past its date (any number of days), keeping its CheckPackage advice; regenerate the OpenAPI contract.
+2. Web: rename Today to Eat now, add Check the package in en/nb/fi; two rows of groups (Throw away + Check the package, then Eat now / Within 2 days / Later); throw-away card flat and dashed (.card-out); yellow tone for Check the package.
+3. Flow walk: seed Kimchi in the kitchen, new step for the two rows and the dashed card; existing past-date steps change only after the product owner agrees (flow-walk rule).
+4. docs/decisions.md: new 2026-11-29 entry, annotate the 2026-11-02 and 2026-11-26 entries.
+<!-- SECTION:PLAN:END -->
