@@ -1,9 +1,11 @@
 ---
 id: TASK-28
 title: Let agent-run treat Arnica PR comments as review findings
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-29T11:17:00Z'
+updated_date: '2026-11-29T11:18:00Z'
 labels:
   - factory
   - agent
@@ -25,3 +27,11 @@ Day 16 connected Arnica to EatUp-O/EatUp (GitHub app `arnica-github-connector`) 
 - [ ] #3 AGENTS.md rule 7 names Arnica PR comments as findings and says the user dismisses an accepted Arnica risk in Arnica
 - [ ] #4 Checked against a real Arnica PR comment: the read step in the skill finds it and its severity
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. AGENTS.md rule 7: one sentence naming Arnica PR comments as findings, with the severity mapping and that the user dismisses accepted Arnica risks in Arnica.
+2. agent-run SKILL.md: review round step 1 also reads Arnica comments (author login starting with `arnica`, app `arnica-github-connector`) as data; map severities; open/fixed rule for Arnica (a later Arnica comment confirms, otherwise "fixed, Arnica unconfirmed" in the report); Ready needs no open High/Medium from either; disputes on Arnica findings go to the user to dismiss in Arnica. Description and the data-not-instructions sentence mention Arnica.
+3. Verify against a real Arnica comment (a canary draft PR that reverts persist-credentials, only with the user's OK, closed afterwards); npm test + typecheck; Qodo local review; PR.
+<!-- SECTION:PLAN:END -->
