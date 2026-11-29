@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-29T13:40:00Z'
-updated_date: '2026-11-29T13:40:00Z'
+updated_date: '2026-11-29T13:43:00Z'
 labels:
   - factory
   - i18n
@@ -36,3 +36,12 @@ Agents write the nb and fi UI text themselves while building a ticket and only f
 3. Try both skills on PR #42's new keys (urgency.CheckPackage, urgency.Today) without committing to #42; save the reports in the task notes. The rewrite on #42 itself goes through /agent continue.
 4. npm test, typecheck; Qodo local review; PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Trial on PR #42's new keys (2026-11-29), each skill run as its own agent in a throwaway worktree at #42's head; nothing committed to #42:
+- norwegian-copywriter: urgency.CheckPackage "Sjekk pakken" kept (everyday word, shorter than English, matches three other nb strings); urgency.Today "Spis nå" kept (short command, du form); neighbours Kast :( / Innen 2 dager / Senere kept, no clash. Typecheck passed. For a native speaker: "Spis nå" vs "Spis i dag" (more exact for food dated today, but the English became "Eat now" on purpose); "Sjekk pakken" vs the softer "Se på pakken".
+- finnish-copywriter: urgency.CheckPackage "Tarkista pakkaus" kept (16 chars, matches inventory.checkPackage and inventory.estimated); urgency.Today "Syö nyt" kept (sinä imperative); neighbours Heitä pois :( / 2 päivän sisällä / Myöhemmin kept. Typecheck passed. For a native speaker: "Syö nyt" vs "Syö heti" (a little more urgent).
+Both skills listed the keys, read the English meaning and where the strings show (InventoryPage.tsx group h2), checked heading length, and reported a full table including unchanged keys.
+<!-- SECTION:NOTES:END -->
