@@ -7,8 +7,14 @@ export function localIsoDate(date: Date = new Date()): string {
 }
 
 export function addDays(isoDate: string, days: number): string {
-  const [y, m, d] = isoDate.split('-').map(Number)
+  const [y, m, d] = parseIsoDate(isoDate)
   return localIsoDate(new Date(y, m - 1, d + days))
+}
+
+function parseIsoDate(isoDate: string): [number, number, number] {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate)
+  if (!match) throw new Error(`Not a YYYY-MM-DD date: "${isoDate}"`)
+  return [Number(match[1]), Number(match[2]), Number(match[3])]
 }
 
 export function browserTimeZone(): string {

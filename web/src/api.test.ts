@@ -44,6 +44,7 @@ describe('API writes', () => {
     const fetchSpy = vi.fn<(request: Request) => Promise<Response>>(async () => new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', fetchSpy)
     await api.deleteItem(1)
-    expect(fetchSpy.mock.calls[0][0].headers.get('X-EatUp')).toBe('1')
+    expect(fetchSpy).toHaveBeenCalledOnce()
+    expect(fetchSpy.mock.lastCall?.[0].headers.get('X-EatUp')).toBe('1')
   })
 })
