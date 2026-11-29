@@ -65,5 +65,5 @@ Food-waste PWA: track what's in the fridge, get reminded before it expires, get 
 - Dates: `DateOnly` for expiry; compute "today" in the user's time zone via `Expiry.LocalToday`.
 - After changing an endpoint or DTO in `Endpoints.cs`, run `npm run gen:api` and commit the regenerated `web/openapi.json` and `web/src/api-schema.d.ts`; never edit those by hand. Give an endpoint returning `IResult` a `.Produces<T>()` so its response type is generated. API writes need the `X-EatUp` header (`api.ts` sends it).
 - After changing the EF model, add a migration (`dotnet ef migrations add <Name> --project backend/src/EatUp.Api --output-dir Data/Migrations`); never make users delete their database. The `Migrations_match_the_model` test fails until you do.
-- UI text goes in all three dictionaries in `web/src/i18n/` (`en.ts` defines the keys); components read it through `web/src/strings.ts`.
+- UI text goes in all three dictionaries in `web/src/i18n/` (`en.ts` defines the keys); components read it through `web/src/strings.ts`. New or changed `nb.ts` and `fi.ts` text goes through the `norwegian-copywriter` and `finnish-copywriter` skills before the local review; the user still reviews it.
 - On Windows, paths are case-insensitive: `backend/src/EatUp.Api/Data/` (source) is not `backend/data/` (runtime files); don't create a lowercase `data` folder inside the API project.
