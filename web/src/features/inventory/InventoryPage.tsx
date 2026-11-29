@@ -4,13 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type ConsumeOutcome, type ExpiryAdvice, type Item, type StorageLocation, type Urgency } from '../../api'
 import { strings, unitLabel } from '../../strings'
 import { AlarmIcon, KnifeAndForkIcon, PlusIcon, TrashIcon, locationIcon, locationTone, urgencyTone } from '../../icons'
+import { kitchenRows } from '../../lib/kitchenRows'
 import { nameMatches } from '../../lib/search'
 import { TonightCard } from '../suggestions/TonightCard'
 import { useSuggestions } from '../suggestions/useSuggestions'
 import { SearchField } from './InventorySearch'
 
-// The food to eat comes first, from now to later; the clean-up groups follow on a row of their own.
-const groupRows: Urgency[][] = [['Today', 'Soon', 'Later'], ['Expired', 'CheckPackage']]
 const locations: StorageLocation[] = ['Fridge', 'Freezer', 'Cupboard', 'Counter']
 
 type InventoryPageProps = { search: string; onSearchChange: (search: string) => void }
@@ -74,7 +73,7 @@ export function InventoryPage({ search, onSearchChange }: InventoryPageProps) {
 
       {visible.length === 0 && <p className="py-8 text-center text-muted">{emptyMessage(search)}</p>}
 
-      {groupRows.map((urgencies) => (
+      {kitchenRows.map((urgencies) => (
         <GroupRow key={urgencies[0]} urgencies={urgencies} items={visible} onConsumeSettled={setConsumeError} />
       ))}
 
@@ -112,7 +111,7 @@ function GroupRow({ urgencies, items, onConsumeSettled }: GroupRowProps) {
   if (groups.length === 0) return null
 
   return (
-    <div className="grid gap-[18px] lg:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] lg:items-start lg:gap-7">
+    <div className="grid gap-[18px] lg:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] lg:items-start lg:gap-7">
       {groups.map((group) => <UrgencyGroup key={group.urgency} {...group} onConsumeSettled={onConsumeSettled} />)}
     </div>
   )

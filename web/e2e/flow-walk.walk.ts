@@ -166,15 +166,22 @@ test('food past its date: check the best-before food, throw out the rest', async
 test('the clean-up groups sit apart from the food to eat', async ({ page }) => {
   const toEat = [text.urgency.Today, text.urgency.Soon, text.urgency.Later].map((heading) => group(page, heading))
   const cleanUp = [text.urgency.Expired, text.urgency.CheckPackage].map((heading) => group(page, heading))
+  const [eatNow] = toEat
+  const [throwAway, checkThePackage] = cleanUp
 
   await test.step('the food to eat comes first, throw away and check the package below it', async () => {
     await page.goto('/')
-    const [eatNow] = toEat
-    const [throwAway] = cleanUp
     await expect(throwAway.getByRole('list')).toHaveCSS('border-top-style', 'dashed')
     await expect(eatNow.getByRole('list')).toHaveCSS('border-top-style', 'solid')
     expect(await top(cleanUp), 'clean-up groups start below the food to eat').toBeGreaterThanOrEqual(await bottom(toEat))
     await screenshot(page, 'groups')
+  })
+
+  await test.step('a group alone on its row keeps the width of the others', async () => {
+    await page.getByRole('button', { name: text.inventory.markTossed('Chicken') }).click()
+    await expect(throwAway).toHaveCount(0)
+    expect(await width(checkThePackage), 'width of the lone group').toBeCloseTo(await width(eatNow), 0)
+    await screenshot(page, 'lone-group')
   })
 })
 
@@ -200,6 +207,11 @@ async function expectNotCovered(target: Locator, cover: Locator) {
   if (!a || !b) throw new Error('Both elements must be on screen')
   const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
   expect(overlaps, 'covered by the navigation').toBe(false)
+}
+
+async function width(locator: Locator): Promise<number> {
+  const [box] = await boxes([locator])
+  return box.width
 }
 
 async function top(locators: Locator[]): Promise<number> {

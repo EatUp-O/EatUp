@@ -6,7 +6,7 @@ Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). New
 
 - **Phone and desktop show the same five groups**: "Throw away :(", "Check the package", "Eat now", "Within 2 days" and "Later". This replaces the four groups kept on 2026-11-02. The product owner's rule (2026-11-26): nothing is desktop-only.
 - **"Eat now" is the former "Eat today"**: food for today and best-before food still worth checking, which keeps its look, smell and taste advice.
-- **The food to eat comes first; the clean-up groups follow on a row of their own**: "Throw away :(" and "Check the package" sit below "Eat now", "Within 2 days" and "Later" (product owner, review of PR #42). The throw-away card is flat and dashed on a lavender wash, so it reads as out of play; "Check the package" gets a yellow tone.
+- **The food to eat comes first; the clean-up groups follow on a row of their own**: "Throw away :(" and "Check the package" sit below "Eat now", "Within 2 days" and "Later" (product owner, review of PR #42). Every row keeps the same column width, so a group alone on its row doesn't stretch across the page. The throw-away card is flat and dashed on a lavender wash, so it reads as out of play; "Check the package" gets a yellow tone.
 - **Use-by food the catalogue doesn't know is `CheckPackage` once past its date, not `Expired`** (product owner, 2026-11-29), however long past it, and keeps its check-the-package advice: the app shouldn't default to throwing away food it doesn't know. Switched to best before, it gets the 2-day fallback window under "Eat now", and goes to "Throw away :(" after that.
 - **Unchanged**: the "eating soon" banner, suggestions and the daily reminder. Norwegian and Finnish texts await a native speaker's review.
 
