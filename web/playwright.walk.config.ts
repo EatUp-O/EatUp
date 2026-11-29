@@ -8,6 +8,8 @@ export default defineConfig({
   testMatch: '*.walk.ts',
   outputDir: 'flow-walk-results',
   reporter: [['list'], ['./e2e/flow-walk-reporter.ts']],
+  // The walk page shows the screen at the moment a step failed.
+  use: { ...base.use, screenshot: 'only-on-failure' },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { flowWalkPage, type WalkShot } from './flow-walk-page'
+import { flowWalkPage, type WalkFailure, type WalkShot } from './flow-walk-page'
+import { failedStep } from './flow-walk-reporter'
 
 const shot = (overrides: Partial<WalkShot>): WalkShot => ({
   test: 'the main loop', line: 28, project: 'phone', step: 'kitchen', file: 'phone/0028-01-kitchen.png', ...overrides,
@@ -44,5 +45,60 @@ describe('flowWalkPage', () => {
 
   it('says so when the walk took no screenshots', () => {
     expect(flowWalkPage([])).toContain('No screenshots')
+  })
+
+  it('says at the top that every step passed when nothing failed', () => {
+    expect(flowWalkPage([shot({})])).toContain('Every step passed on phone and desktop')
+  })
+
+  it('shows a failed step with its size, error and screen, and says at the top that the walk failed', () => {
+    const page = flowWalkPage([shot({ step: 'kitchen' })], [failure({})])
+
+    expect(page).not.toContain('Every step passed')
+    expect(page).toContain('1 step failed')
+    const failed = page.slice(page.indexOf('Failed on desktop: the kitchen shows every urgency group'))
+    expect(failed).toContain('Expected: visible')
+    expect(failed).toContain('src="desktop/failure.png"')
+  })
+
+  it('shows a test whose only step failed, so a failure never disappears from the page', () => {
+    const page = flowWalkPage([], [failure({ test: 'a new test', line: 5 })])
+
+    expect(page).toContain('a new test')
+    expect(page).not.toContain('No screenshots')
+  })
+
+  it('shows the error as plain text, without terminal colour codes', () => {
+    const page = flowWalkPage([], [failure({ message: '\u001b[31mExpected: visible\u001b[39m' })])
+
+    expect(page).toContain('Expected: visible')
+    expect(page).not.toContain('[31m')
+  })
+})
+
+function failure(overrides: Partial<WalkFailure>): WalkFailure {
+  return {
+    test: 'the main loop', line: 28, project: 'desktop', step: 'the kitchen shows every urgency group',
+    message: 'Expected: visible', file: 'desktop/failure.png', ...overrides,
+  }
+}
+
+describe('failedStep', () => {
+  const step = (title: string, error: unknown, steps: Parameters<typeof failedStep>[0] = []) => ({ title, category: 'test.step', error, steps })
+
+  it('names the innermost test step that failed', () => {
+    const steps = [step('opens the kitchen', undefined), step('adds milk', new Error('x'), [step('saves it', new Error('x'))])]
+
+    expect(failedStep(steps)).toBe('saves it')
+  })
+
+  it('ignores the failing expect inside a step and names the step', () => {
+    const steps = [step('adds milk', new Error('x'), [{ title: 'expect.toBeVisible', category: 'expect', error: new Error('x'), steps: [] }])]
+
+    expect(failedStep(steps)).toBe('adds milk')
+  })
+
+  it('says the failure came before the first step when no step failed', () => {
+    expect(failedStep([step('opens the kitchen', undefined)])).toBe('before the first step')
   })
 })

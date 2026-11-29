@@ -5,7 +5,7 @@ description: Walk EatUp's main user flow in a real browser at phone and desktop 
 
 # Flow walk
 
-`npm run walk` plays a user through the main loop (a new user's first kitchen from the demo data → see the kitchen → add milk → cook now → mark the eggs eaten → see the month on Profile) at phone and desktop size and saves a screenshot after every step. Passing steps prove the flow works; the screenshots are for what a test can't see. The walk runs in Playwright's own browser against a fresh database, so the user's browser and data stay untouched. Every walk also writes one page, `web/flow-walk-results/index.html`, that shows each step's phone and desktop screenshots side by side and opens in a browser straight from disk.
+`npm run walk` plays a user through the main loop (a new user's first kitchen from the demo data → see the kitchen → add milk → cook now → mark the eggs eaten → see the month on Profile) at phone and desktop size and saves a screenshot after every step. Passing steps prove the flow works; the screenshots are for what a test can't see. The walk runs in Playwright's own browser against a fresh database, so the user's browser and data stay untouched. Every walk also writes one page, `web/flow-walk-results/index.html`, that shows each step's phone and desktop screenshots side by side and opens in a browser straight from disk. Its first line says whether every step passed; a failed step shows in red with its error and the screen at that moment.
 
 **Input:** a Backlog task ID (`/flow-walk TASK-12`), or nothing to walk the flow as it is.
 
