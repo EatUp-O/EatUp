@@ -163,17 +163,17 @@ test('food past its date: check the best-before food, throw out the rest', async
   })
 })
 
-test('the food to sort out sits apart from the food to eat', async ({ page }) => {
-  const sortOut = [text.urgency.Expired, text.urgency.CheckPackage].map((heading) => group(page, heading))
+test('the clean-up groups sit apart from the food to eat', async ({ page }) => {
   const toEat = [text.urgency.Today, text.urgency.Soon, text.urgency.Later].map((heading) => group(page, heading))
+  const cleanUp = [text.urgency.Expired, text.urgency.CheckPackage].map((heading) => group(page, heading))
 
-  await test.step('throw away and check the package come first, the food to eat below them', async () => {
+  await test.step('the food to eat comes first, throw away and check the package below it', async () => {
     await page.goto('/')
-    const [throwAway] = sortOut
     const [eatNow] = toEat
+    const [throwAway] = cleanUp
     await expect(throwAway.getByRole('list')).toHaveCSS('border-top-style', 'dashed')
     await expect(eatNow.getByRole('list')).toHaveCSS('border-top-style', 'solid')
-    expect(await top(toEat), 'food to eat starts below the food to sort out').toBeGreaterThanOrEqual(await bottom(sortOut))
+    expect(await top(cleanUp), 'clean-up groups start below the food to eat').toBeGreaterThanOrEqual(await bottom(toEat))
     await screenshot(page, 'groups')
   })
 })

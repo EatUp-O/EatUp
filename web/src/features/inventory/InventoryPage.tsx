@@ -9,8 +9,8 @@ import { TonightCard } from '../suggestions/TonightCard'
 import { useSuggestions } from '../suggestions/useSuggestions'
 import { SearchField } from './InventorySearch'
 
-// Food to sort out comes first and on a row of its own, so the food to eat reads as one run from now to later.
-const groupRows: Urgency[][] = [['Expired', 'CheckPackage'], ['Today', 'Soon', 'Later']]
+// The food to eat comes first, from now to later; the clean-up groups follow on a row of their own.
+const groupRows: Urgency[][] = [['Today', 'Soon', 'Later'], ['Expired', 'CheckPackage']]
 const locations: StorageLocation[] = ['Fridge', 'Freezer', 'Cupboard', 'Counter']
 
 type InventoryPageProps = { search: string; onSearchChange: (search: string) => void }
