@@ -2,6 +2,12 @@
 
 Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). Newest first.
 
+## 2026-11-29 · A demo deploy (TASK-31)
+
+- **Deviation from PLAN.md § 0 ("no hosting")**: a short-lived demo on Render's free plan (no card), for the Qodo hackathon's Day 20 synthetic monitoring challenge. Section 0 already allows a free host that wipes data; the app still runs fully locally, and nothing local needs Docker.
+- **One container serves the web app and the API**: the API serves the built web app from its web root and sends client routes to `index.html`, while an unknown `/api` path stays a 404. Under `npm run dev` the web root is empty, so nothing changes there.
+- **Demo data only, wiped on every restart**: the database lives in the container, so a restart or a wake-up from Render's idle sleep seeds fresh demo data. The API has no login, so the demo is public and editable; that is accepted for demo data, and the service is deleted after the hackathon evaluation.
+
 ## 2026-11-29 · Five kitchen groups (TASK-12)
 
 - **Phone and desktop show the same five groups**: "Throw away :(", "Check the package", "Eat now", "Within 2 days" and "Later". This replaces the four groups kept on 2026-11-02. The product owner's rule (2026-11-26): nothing is desktop-only.

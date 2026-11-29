@@ -1,0 +1,17 @@
+**/node_modules
+**/bin
+**/obj
+**/*.tsbuildinfo
+.git
+.vs
+.vscode
+.idea
+.claude
+backend/data
+backlog
+hackathon
+web/dist
+web/dev-dist
+web/test-results
+web/playwright-report
+web/flow-walk-results

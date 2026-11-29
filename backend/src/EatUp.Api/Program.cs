@@ -46,6 +46,7 @@ var app = builder.Build();
 if (!isGeneratingOpenApiDocument) await PrepareDatabaseAsync(app.Services);
 
 app.MapEatUpApi();
+app.MapWebApp();
 
 app.Run();
 
