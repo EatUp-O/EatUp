@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-29T13:40:00Z'
-updated_date: '2026-11-29T13:43:00Z'
+updated_date: '2026-11-29T13:45:00Z'
 labels:
   - factory
   - i18n
@@ -44,4 +44,30 @@ Trial on PR #42's new keys (2026-11-29), each skill run as its own agent in a th
 - norwegian-copywriter: urgency.CheckPackage "Sjekk pakken" kept (everyday word, shorter than English, matches three other nb strings); urgency.Today "Spis nå" kept (short command, du form); neighbours Kast :( / Innen 2 dager / Senere kept, no clash. Typecheck passed. For a native speaker: "Spis nå" vs "Spis i dag" (more exact for food dated today, but the English became "Eat now" on purpose); "Sjekk pakken" vs the softer "Se på pakken".
 - finnish-copywriter: urgency.CheckPackage "Tarkista pakkaus" kept (16 chars, matches inventory.checkPackage and inventory.estimated); urgency.Today "Syö nyt" kept (sinä imperative); neighbours Heitä pois :( / 2 päivän sisällä / Myöhemmin kept. Typecheck passed. For a native speaker: "Syö nyt" vs "Syö heti" (a little more urgent).
 Both skills listed the keys, read the English meaning and where the strings show (InventoryPage.tsx group h2), checked heading length, and reported a full table including unchanged keys.
+
+Full trial reports (as returned by each skill's agent):
+
+norwegian-copywriter (nb.ts unchanged; typecheck `tsc -b` passed)
+
+| key | English | before | after | why |
+|---|---|---|---|---|
+| urgency.CheckPackage | Check the package | Sjekk pakken | Sjekk pakken | kept: already natural. It is the everyday word ("emballasjen" is stiffer), at 12 characters it is shorter than the English, and it matches the other nb strings: inventory.checkPackage «Sjekk pakken først…», form.expiryHint «Sjekk pakken!» and inventory.estimated «…sjekk pakken». |
+| urgency.Today | Eat now | Spis nå | Spis nå | kept: already natural. It is a short, urgent command, it matches the new English, and like «Kast» and «Sjekk» it addresses the user as du. |
+| urgency.Expired (neighbour) | Throw away :( | Kast :( | Kast :( | kept: no clash. It uses the same command form as «Sjekk pakken» and «Spis nå». |
+| urgency.Soon (neighbour) | Within 2 days | Innen 2 dager | Innen 2 dager | kept: no clash. It is a time phrase like the English. |
+| urgency.Later (neighbour) | Later | Senere | Senere | kept: no clash. |
+
+For a native speaker: «Spis nå» or «Spis i dag» (more exact for food dated today and sits better next to «Innen 2 dager», but the English became "Eat now" on purpose); «Sjekk pakken» or «Se på pakken» (softer; «Sjekk pakken» already appears in three other places).
+
+finnish-copywriter (fi.ts unchanged; typecheck `tsc -b` passed)
+
+| key | English | before | after | why |
+|---|---|---|---|---|
+| urgency.CheckPackage | Check the package | Tarkista pakkaus | Tarkista pakkaus | kept: already natural. It is a short imperative (16 chars) that fits the phone heading, and it matches inventory.checkPackage ("Tarkista pakkaus ensin…") and inventory.estimated ("…tarkista pakkaus"). |
+| urgency.Today | Eat now | Syö nyt | Syö nyt | kept: already natural. It is a short imperative in the sinä voice, and it follows the English change from "Eat today" (the old "Syö tänään" was already replaced in this PR). |
+| urgency.Expired (neighbour) | Throw away :( | Heitä pois :( | Heitä pois :( | kept: no clash. |
+| urgency.Soon (neighbour) | Within 2 days | 2 päivän sisällä | 2 päivän sisällä | kept: no clash. |
+| urgency.Later (neighbour) | Later | Myöhemmin | Myöhemmin | kept: no clash. |
+
+For a native speaker: "Syö nyt" or "Syö heti" (a little more urgent, may suit the group after "Throw away" and "Check the package").
 <!-- SECTION:NOTES:END -->
