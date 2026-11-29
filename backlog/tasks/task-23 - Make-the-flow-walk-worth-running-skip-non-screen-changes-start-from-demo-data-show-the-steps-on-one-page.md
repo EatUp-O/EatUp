@@ -3,10 +3,11 @@ id: TASK-23
 title: >-
   Make the flow walk worth running: skip non-screen changes, start from demo
   data, show the steps on one page
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-26T15:01:00Z'
-updated_date: '2026-11-26T15:27:00Z'
+updated_date: '2026-11-29T18:05:00Z'
 labels:
   - frontend
 milestone: m-1
