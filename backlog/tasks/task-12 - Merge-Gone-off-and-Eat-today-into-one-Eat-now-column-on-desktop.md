@@ -3,14 +3,14 @@ id: TASK-12
 title: >-
   Group food as Throw away, Check the package, Eat now, Within 2 days and Later
   on phone and desktop
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T12:37:00Z'
+updated_date: '2026-11-29T12:40:00Z'
 labels:
   - frontend
   - design
-  - ready-for-agent
 milestone: m-1
 dependencies:
   - TASK-20
