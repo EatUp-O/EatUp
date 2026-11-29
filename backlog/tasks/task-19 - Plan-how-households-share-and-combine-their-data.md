@@ -4,6 +4,7 @@ title: Plan how households share and combine their data
 status: To Do
 assignee: []
 created_date: '2026-11-24T12:47:00Z'
+updated_date: '2026-11-29T17:40:00Z'
 labels:
   - needs-decision
   - planning
@@ -25,4 +26,6 @@ The product owner wants EatUp content shared per household, used by several peop
 - [ ] #2 The plan describes combining two households: duplicate items, waste history, meal plans for the same week, conflicting settings, and what each member sees afterwards
 - [ ] #3 The plan says how the current single local user data becomes the first household
 - [ ] #4 TASK-16 and TASK-17 are updated or split to match the plan, and the decision is logged in docs/decisions.md
+- [ ] #5 One login can add the other members of the same household (product owner, 2026-11-29). The plan picks how: an invite link the member opens to set up their own sign-in, accounts the owner creates directly (also for members without email), or member profiles under one shared login; and says whether Google sign-in is needed for it
+- [ ] #6 The plan includes the test household and login the demo monitor signs in with (TASK-32)
 <!-- AC:END -->
