@@ -6,10 +6,11 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T12:33:00Z'
+updated_date: '2026-11-29T12:37:00Z'
 labels:
   - frontend
   - design
+  - ready-for-agent
 milestone: m-1
 dependencies:
   - TASK-20
