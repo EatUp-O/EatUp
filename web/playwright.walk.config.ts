@@ -7,6 +7,7 @@ export default defineConfig({
   ...base,
   testMatch: '*.walk.ts',
   outputDir: 'flow-walk-results',
+  reporter: [['list'], ['./e2e/flow-walk-reporter.ts']],
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

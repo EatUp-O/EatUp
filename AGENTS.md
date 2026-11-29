@@ -6,6 +6,7 @@ Food-waste PWA: track what's in the fridge, get reminded before it expires, get 
 
 - Setup: `npm install`, then `npm run dev` (API on :5080, web on :5173 with `/api` proxied). Full guide: `GETTING_STARTED.md`.
 - Verify every change with `npm test` (xUnit + Vitest) and `npm run typecheck`. Done means both pass and the quality gate (rule 7) is met.
+- A change to anything on screen also goes through the `flow-walk` skill before it's done; the skill says when a change can skip the walk.
 - Reset local data: stop the app and delete `backend/data/eatup.db`.
 
 ## Picking up work

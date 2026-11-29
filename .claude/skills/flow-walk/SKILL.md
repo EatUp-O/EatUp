@@ -5,17 +5,23 @@ description: Walk EatUp's main user flow in a real browser at phone and desktop 
 
 # Flow walk
 
-`npm run walk` plays a user through the main loop (see the kitchen → add milk → cook now → mark the eggs eaten → see the month on Profile) at phone and desktop size and saves a screenshot after every step. Passing steps prove the flow works; the screenshots are for what a test can't see. The walk runs in Playwright's own browser against a fresh database, so the user's browser and data stay untouched.
+`npm run walk` plays a user through the main loop (a new user's first kitchen from the demo data → see the kitchen → add milk → cook now → mark the eggs eaten → see the month on Profile) at phone and desktop size and saves a screenshot after every step. Passing steps prove the flow works; the screenshots are for what a test can't see. The walk runs in Playwright's own browser against a fresh database, so the user's browser and data stay untouched. Every walk also writes one page, `web/flow-walk-results/index.html`, that shows each step's phone and desktop screenshots side by side and opens in a browser straight from disk.
 
 **Input:** a Backlog task ID (`/flow-walk TASK-12`), or nothing to walk the flow as it is.
+
+## When to walk
+
+- **Walk** when the change can alter anything a user sees: screens, components, styles or texts in `web/src` (including `web/src/i18n/`), or an API change that changes what a screen shows (new or changed fields, sorting, grouping, dates, demo data).
+- **Skip** backend-only changes that leave every response a screen reads the same, and changes to docs, Backlog, CI, tests or agent skills and config.
+- **Say which applies before you start**, in one line with the reason (e.g. "Walking: the kitchen groups change"). When you skip, put that line in the report and the PR description instead of a walk.
 
 ## Steps
 
 1. **Read the ticket.** `backlog task view <id> --plain`. For each acceptance criterion a user could see, write down the screen and the size (phone, desktop or both) where it shows. Done when every visible criterion has a place. Without a task, the place list is the walk's own steps.
-2. **Extend the walk** in `web/e2e/flow-walk.walk.ts` for every place the walk doesn't reach yet: a `test.step` that does what the user does, `expect`s what they should see, then calls `screenshot(page, '<step>')`. Seed the data the screen needs through the `kitchen` list. New steps are yours to add; the existing steps are the user's picture of their app and change only after they agree (below). Done when every place from step 1 ends in a screenshot.
+2. **Extend the walk** in `web/e2e/flow-walk.walk.ts` for every place the walk doesn't reach yet: a `test.step` that does what the user does, `expect`s what they should see, then calls `screenshot(page, '<step>')`. Seed the data the screen needs through the `kitchen` list, or start from what a new user gets with `POST /api/dev/reset-demo-data`, as the first test does. New steps are yours to add; the existing steps are the user's picture of their app and change only after they agree (below). Done when every place from step 1 ends in a screenshot.
 3. **Run** `npm run walk`. Done when both projects (phone, desktop) pass. A failing step is fixed in the app code, then rerun. When the change is meant to alter what that step checks, ask the user first (below).
-4. **Look** at every screenshot in `web/flow-walk-results/phone/` and `web/flow-walk-results/desktop/` by opening it, checking each against the list below and the place list from step 1. Done when every screenshot has a verdict: OK, or the problem in one line.
-5. **Report** a table: step × phone × desktop, each cell OK or the problem, plus which criterion each screenshot proves. Put it in the task's implementation notes and the PR description, and give the user the folder path so they can open the screenshots themselves. Screenshots stay local (the folder is git-ignored and emptied on every walk).
+4. **Look** at every screenshot in `web/flow-walk-results/phone/` and `web/flow-walk-results/desktop/` by opening it, checking each against the list below and the place list from step 1. Files are named `<test line>-<shot number>-<step>.png`, so they sort in walk order. Done when every screenshot has a verdict: OK, or the problem in one line.
+5. **Report** a table: step × phone × desktop, each cell OK or the problem, plus which criterion each screenshot proves. Put it in the task's implementation notes and the PR description, and give the user the path to the page, `web/flow-walk-results/index.html`, so they can see every step themselves. Screenshots and the page stay local (the folder is git-ignored and emptied on every walk).
 
 ## What to look for
 
