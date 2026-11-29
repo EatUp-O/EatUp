@@ -4,12 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type ConsumeOutcome, type ExpiryAdvice, type Item, type StorageLocation, type Urgency } from '../../api'
 import { strings, unitLabel } from '../../strings'
 import { AlarmIcon, KnifeAndForkIcon, PlusIcon, TrashIcon, locationIcon, locationTone, urgencyTone } from '../../icons'
+import { kitchenRows } from '../../lib/kitchenRows'
 import { nameMatches } from '../../lib/search'
 import { TonightCard } from '../suggestions/TonightCard'
 import { useSuggestions } from '../suggestions/useSuggestions'
 import { SearchField } from './InventorySearch'
 
-const urgencyOrder: Urgency[] = ['Expired', 'Today', 'Soon', 'Later']
 const locations: StorageLocation[] = ['Fridge', 'Freezer', 'Cupboard', 'Counter']
 
 type InventoryPageProps = { search: string; onSearchChange: (search: string) => void }
@@ -73,26 +73,9 @@ export function InventoryPage({ search, onSearchChange }: InventoryPageProps) {
 
       {visible.length === 0 && <p className="py-8 text-center text-muted">{emptyMessage(search)}</p>}
 
-      <div className="grid gap-[18px] lg:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] lg:items-start lg:gap-7">
-        {urgencyOrder.map((urgency) => {
-          const group = visible.filter((i) => i.urgency === urgency)
-          if (group.length === 0) return null
-          return (
-            <section key={urgency} className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5">
-                <h2 className="font-display text-[28px] leading-none font-normal lg:text-[32px]">{strings.urgency[urgency]}</h2>
-                <span className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full border-2 border-ink px-1.5 text-[13px] font-bold ${urgencyTone[urgency]}`}>
-                  {group.length}
-                </span>
-                <div className="flex-1 border-t-2 border-ink" />
-              </div>
-              <ul className="card divide-y-2 divide-dashed divide-ink/25">
-                {group.map((item) => <ItemRow key={item.id} item={item} onConsumeSettled={setConsumeError} />)}
-              </ul>
-            </section>
-          )
-        })}
-      </div>
+      {kitchenRows.map((urgencies) => (
+        <GroupRow key={urgencies[0]} urgencies={urgencies} items={visible} onConsumeSettled={setConsumeError} />
+      ))}
 
       <Link
         to="/items/new"
@@ -116,6 +99,40 @@ function UrgentBanner({ urgent }: { urgent: Item[] }) {
         {strings.inventory.seeIdeas}
       </Link>
     </div>
+  )
+}
+
+type GroupRowProps = { urgencies: Urgency[]; items: Item[]; onConsumeSettled: (error: Error | null) => void }
+
+function GroupRow({ urgencies, items, onConsumeSettled }: GroupRowProps) {
+  const groups = urgencies
+    .map((urgency) => ({ urgency, items: items.filter((i) => i.urgency === urgency) }))
+    .filter((group) => group.items.length > 0)
+  if (groups.length === 0) return null
+
+  return (
+    <div className="grid gap-[18px] lg:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] lg:items-start lg:gap-7">
+      {groups.map((group) => <UrgencyGroup key={group.urgency} {...group} onConsumeSettled={onConsumeSettled} />)}
+    </div>
+  )
+}
+
+type UrgencyGroupProps = { urgency: Urgency; items: Item[]; onConsumeSettled: (error: Error | null) => void }
+
+function UrgencyGroup({ urgency, items, onConsumeSettled }: UrgencyGroupProps) {
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center gap-2.5">
+        <h2 className="font-display text-[28px] leading-none font-normal lg:text-[32px]">{strings.urgency[urgency]}</h2>
+        <span className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full border-2 border-ink px-1.5 text-[13px] font-bold ${urgencyTone[urgency]}`}>
+          {items.length}
+        </span>
+        <div className="flex-1 border-t-2 border-ink" />
+      </div>
+      <ul className={`${urgency === 'Expired' ? 'card-out' : 'card'} divide-y-2 divide-dashed divide-ink/25`}>
+        {items.map((item) => <ItemRow key={item.id} item={item} onConsumeSettled={onConsumeSettled} />)}
+      </ul>
+    </section>
   )
 }
 

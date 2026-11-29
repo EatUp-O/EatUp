@@ -148,9 +148,11 @@ public class ExpiryTests
         Assert.Equal(ExpiryKind.UseBy, Expiry.DefaultKind(null));
     }
 
-    [Fact]
-    public void Unknown_food_counts_as_use_by_and_asks_to_check_the_package_before_throwing_it_out() =>
-        Assert.Equal((-1, Urgency.Expired, ExpiryAdvice.CheckPackage), FreshnessOf(Item(null, -1), null));
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-30)]
+    public void Unknown_use_by_food_past_its_date_is_to_check_the_package_not_to_throw_away(int daysLeft) =>
+        Assert.Equal((daysLeft, Urgency.CheckPackage, ExpiryAdvice.CheckPackage), FreshnessOf(Item(null, daysLeft), null));
 
     [Fact]
     public void Unknown_food_switched_to_best_before_is_worth_checking_for_the_fallback_days()

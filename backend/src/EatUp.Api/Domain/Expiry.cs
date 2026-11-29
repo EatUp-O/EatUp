@@ -31,8 +31,8 @@ public static class Expiry
     public static int DaysLeft(DateOnly expiry, DateOnly today) => expiry.DayNumber - today.DayNumber;
 
     /// <summary>
-    /// Best-before food past its date but inside its window is to eat today after a look, smell and taste; anything else
-    /// past its date is to throw out, and food the catalogue doesn't know asks for a look at the package first.
+    /// Best-before food past its date but inside its window is to eat now after a look, smell and taste; use-by food
+    /// the catalogue doesn't know waits for a look at the package; anything else past its date is to throw out.
     /// </summary>
     public static Freshness FreshnessOf(FoodItem item, Ingredient? ingredient, DateOnly today)
     {
@@ -40,7 +40,8 @@ public static class Expiry
         var daysLeft = DaysLeft(expiry, today);
         if (daysLeft >= 0) return new(expiry, daysLeft, UrgencyFor(daysLeft), ExpiryAdvice.None);
         if (-daysLeft <= DaysWorthChecking(item, ingredient)) return new(expiry, daysLeft, Urgency.Today, ExpiryAdvice.LookSmellTaste);
-        return new(expiry, daysLeft, Urgency.Expired, AdviceBeforeThrowingOut(item, ingredient));
+        if (KindIsOnlyAssumed(item, ingredient)) return new(expiry, daysLeft, Urgency.CheckPackage, ExpiryAdvice.CheckPackage);
+        return new(expiry, daysLeft, Urgency.Expired, ExpiryAdvice.None);
     }
 
     // Days past the printed date; "use within N days of opening" is a limit the window never runs past.
@@ -56,8 +57,8 @@ public static class Expiry
         ingredient?.CheckDaysPastBestBefore is { } byLocation ? byLocation.GetValueOrDefault(item.Location) : FallbackCheckDays;
 
     // Unknown food only counts as use by until someone reads the package, which may say best before.
-    private static ExpiryAdvice AdviceBeforeThrowingOut(FoodItem item, Ingredient? ingredient) =>
-        ingredient is null && item.ExpiryKind == ExpiryKind.UseBy ? ExpiryAdvice.CheckPackage : ExpiryAdvice.None;
+    private static bool KindIsOnlyAssumed(FoodItem item, Ingredient? ingredient) =>
+        ingredient is null && item.ExpiryKind == ExpiryKind.UseBy;
 
     public static Urgency UrgencyFor(int daysLeft) => daysLeft switch
     {

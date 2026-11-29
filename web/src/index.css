@@ -19,6 +19,7 @@
 
   /* Urgency */
   --color-gone: #dccfff;
+  --color-check: #fff0a3;
   --color-today: #ff9ebb;
   --color-soon: #ffc9a6;
   --color-later: #b8ebcf;
@@ -68,6 +69,10 @@
   }
   .card {
     @apply rounded border-2 border-ink bg-white shadow-hard;
+  }
+  /* Flat and dashed, so food to throw away reads as out of play next to the food to eat. */
+  .card-out {
+    @apply rounded border-2 border-dashed border-ink bg-gone/40;
   }
   .page-title {
     @apply font-display text-[40px] leading-none font-normal lg:text-[56px];

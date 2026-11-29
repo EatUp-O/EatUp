@@ -1306,7 +1306,7 @@ export interface components {
             isPlantBased: boolean;
         };
         /** @enum {unknown} */
-        Urgency: "Expired" | "Today" | "Soon" | "Later";
+        Urgency: "Expired" | "CheckPackage" | "Today" | "Soon" | "Later";
         VapidPublicKeyDto: {
             publicKey: string;
         };

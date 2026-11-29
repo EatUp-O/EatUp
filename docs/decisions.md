@@ -2,13 +2,21 @@
 
 Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). Newest first.
 
+## 2026-11-29 · Five kitchen groups (TASK-12)
+
+- **Phone and desktop show the same five groups**: "Throw away :(", "Check the package", "Eat now", "Within 2 days" and "Later". This replaces the four groups kept on 2026-11-02. The product owner's rule (2026-11-26): nothing is desktop-only.
+- **"Eat now" is the former "Eat today"**: food for today and best-before food still worth checking, which keeps its look, smell and taste advice.
+- **The food to eat comes first; the clean-up groups follow on a row of their own**: "Throw away :(" and "Check the package" sit below "Eat now", "Within 2 days" and "Later" (product owner, review of PR #42). Every row keeps the same column width, so a group alone on its row doesn't stretch across the page. The throw-away card is flat and dashed on a lavender wash, so it reads as out of play; "Check the package" gets a yellow tone.
+- **Use-by food the catalogue doesn't know is `CheckPackage` once past its date, not `Expired`** (product owner, 2026-11-29), however long past it, and keeps its check-the-package advice: the app shouldn't default to throwing away food it doesn't know. Switched to best before, it gets the 2-day fallback window under "Eat now", and goes to "Throw away :(" after that.
+- **Unchanged**: the "eating soon" banner, suggestions and the daily reminder. Norwegian and Finnish texts await a native speaker's review.
+
 ## 2026-11-02 · Visual design applied
 
 The UI now follows the "EatUp" design canvas (ink outlines, hard shadows, pastel tones on grid paper, Caveat Brush + Shantell Sans, SVG icons instead of emoji). Tokens live in `web/src/index.css` (`@theme`), icons in `web/src/icons.tsx`. Not carried over from the design yet:
 
 - **No Shopping tab**: there's no shopping-list feature, so the nav has 3 tabs.
 - **No search** (phone header button, desktop search box) and **no "Tonight, maybe?" recipe card** on the desktop inventory. *(Search added on 2026-11-19: it filters by item name and is kept while you edit an item. The "Tonight, maybe?" card was added the same day, beside the urgent banner, on desktop only.)*
-- **Desktop keeps four urgency groups** instead of merging "Gone off" and "Eat today" into one "Eat now" column.
+- **Desktop keeps four urgency groups** instead of merging "Gone off" and "Eat today" into one "Eat now" column. *(Replaced on 2026-11-29 by five groups on phone and desktop, see TASK-12 above.)*
 - **PNG app icons** (`icon-192/512`, `apple-touch-icon`) still show the old green logo; only `favicon.svg` was redrawn. *(Fixed on 2026-11-19: `npm run gen:icons` renders every PNG, plus a separate `icon-maskable-512.png`, from `favicon.svg`.)*
 
 ## 2026-11-02 · Short MVP built
@@ -111,7 +119,7 @@ The weekly health feedback (PLAN.md phase 7) reads four tags per recipe from `Se
 
 - **Each item stores its expiry kind**, use by or best before. The form prefills it from the catalogue and the user can switch it; the `AddExpiryKind` migration gave existing items their catalogue kind. PLAN.md's third kind, `Estimated`, is not built.
 - **The backend picks the default kind.** The form sends a kind only when the user taps one, or for an item that keeps its name, so a renamed item takes its new food's kind. Otherwise the backend's name matching decides, loose matches included ("Egg salad" → egg, best before), even where the form previewed use by. Product owner's choice: people throw away good food because of a best-before date far more often than the opposite, and judging food past best before is the user's own responsibility.
-- **Food the catalogue doesn't know counts as use by.** Past its date it goes under "Throw away :(" with a note to check the package, even when the user picked use by on purpose.
+- **Food the catalogue doesn't know counts as use by.** Past its date it goes under "Throw away :(" with a note to check the package, even when the user picked use by on purpose. *(Since 2026-11-29 it goes under "Check the package" instead, see TASK-12 above.)*
 - **Best-before food has its window per storage place** (`checkDaysPastBestBefore` in `Seed/catalog.json`, shaped like `shelfLifeDays`), not one number per food. A place without a window gets no extra days, so dry rice in the cupboard is worth checking but cooked rice in the fridge is not.
 - **Inside its window, best-before food is `Today`** with look, smell and taste advice, so it sits under "Eat today" until TASK-12 makes that "Eat now". Past the window, or past a use-by date, it is `Expired`, shown as "Throw away :(".
 - **The window never runs past the opened limit**: once food is opened, the "use within N days of opening" date caps the days worth checking, and when that date comes first, past it means throw away.
