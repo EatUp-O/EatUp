@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import type { ExpiryKind } from '../src/api'
 import { en as text } from '../src/i18n/en'
 import { addDays, localIsoDate } from '../src/lib/dates'
+import { screenshotAnnotation } from './flow-walk-page'
 import { addItem, removeAllItems } from './kitchen'
 
 // Every inventory column has something in it. Chicken is use by, so it is to throw away; the yoghurt is
@@ -23,6 +24,16 @@ test.beforeEach(async ({ request }) => {
   shotNumber = 0
   await removeAllItems(request)
   for (const item of kitchen) await addItem(request, item.name, item.daysLeft)
+})
+
+test("a new user's first kitchen: the demo data", async ({ page, request }) => {
+  await test.step("after a demo reset, yesterday's yoghurt is to eat after a check and nothing is to throw away", async () => {
+    expect((await request.post('/api/dev/reset-demo-data', { headers: { 'X-EatUp': '1' } })).ok()).toBe(true)
+    await page.goto('/')
+    await expect(row(group(page, text.urgency.Today), 'Yogurt').getByText(text.inventory.lookSmellTaste)).toBeVisible()
+    await expect(group(page, text.urgency.Expired)).toHaveCount(0)
+    await screenshot(page, 'first-run-kitchen')
+  })
 })
 
 test('the main loop: see the kitchen, add food, cook, eat it, see the month', async ({ page }) => {
@@ -250,9 +261,11 @@ async function eatenThisMonth(page: Page): Promise<number> {
   return stats.thisMonth.used
 }
 
+// Named after the test's line and the step's place in it, so files sort in walk order and never clash between tests.
 async function screenshot(page: Page, step: string, { fullPage = true } = {}) {
   shotNumber += 1
-  const project = test.info().project
-  const file = `${String(shotNumber).padStart(2, '0')}-${step}.png`
-  await page.screenshot({ path: join(project.outputDir, project.name, file), fullPage })
+  const { project, line } = test.info()
+  const file = `${project.name}/${String(line).padStart(4, '0')}-${String(shotNumber).padStart(2, '0')}-${step}.png`
+  await page.screenshot({ path: join(project.outputDir, file), fullPage })
+  test.info().annotations.push({ type: screenshotAnnotation, description: JSON.stringify({ step, file }) })
 }
