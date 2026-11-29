@@ -1,9 +1,11 @@
 ---
 id: TASK-30
 title: Check list and lookup reads with noUncheckedIndexedAccess
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-29T14:31:00Z'
+updated_date: '2026-11-29T14:58:00Z'
 labels:
   - frontend
   - quality
