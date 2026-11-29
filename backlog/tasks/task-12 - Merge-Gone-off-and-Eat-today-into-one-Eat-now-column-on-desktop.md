@@ -3,11 +3,11 @@ id: TASK-12
 title: >-
   Group food as Throw away, Check the package, Eat now, Within 2 days and Later
   on phone and desktop
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T12:59:00Z'
+updated_date: '2026-11-29T13:19:00Z'
 labels:
   - frontend
   - design
@@ -31,11 +31,11 @@ Product owner decision (2026-11-29, Day 17 review of PR #32 / TASK-20): food the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Phone and desktop show the same groups: "Throw away :(", "Check the package", "Eat now", "Within 2 days" and "Later"
-- [ ] #2 "Eat now" holds food for today and best-before food still worth checking, which keeps its look, smell and taste advice
-- [ ] #3 "Throw away :(" stands apart visually from the food to eat
-- [ ] #4 Food the catalogue does not know, past its date, shows under "Check the package" with its check-the-package advice, not under "Throw away :("; switching it to best before moves it to the food to eat
-- [ ] #5 The flow walk shows every group at phone and desktop size, and `docs/decisions.md` is updated
+- [x] #1 Phone and desktop show the same groups: "Throw away :(", "Check the package", "Eat now", "Within 2 days" and "Later"
+- [x] #2 "Eat now" holds food for today and best-before food still worth checking, which keeps its look, smell and taste advice
+- [x] #3 "Throw away :(" stands apart visually from the food to eat
+- [x] #4 Food the catalogue does not know, past its date, shows under "Check the package" with its check-the-package advice, not under "Throw away :("; switching it to best before moves it to the food to eat
+- [x] #5 The flow walk shows every group at phone and desktop size, and `docs/decisions.md` is updated
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -54,4 +54,12 @@ Research (Qodo PR history #31, #32, #41 + local code): groups come from the back
 Blocked (PR #42, https://github.com/EatUp-O/EatUp/pull/42): implementation done and npm test/typecheck/lint pass; npm run walk passes 10 of 12. The existing flow-walk step 'use-by and unknown food are to throw away, best-before food to eat after a check' still expects Kimchi under 'Throw away :('; AC #4 moves it to 'Check the package'. The flow-walk rule says such a step changes only after the product owner agrees. Proposed: step 1 expects Kimchi under 'Check the package' (and not under 'Throw away :('), step 3 opens it from there, Kimchi comes from the kitchen seed. Question: may the agent change those two steps as proposed, or should they read differently? Reply /agent continue <answer> on PR #42 to resume.
 
 Round 1 (PR #42): the product owner agreed to the walk step change ('/agent continue yes mark as check the package'). The past-date step now expects Kimchi under 'Check the package', not 'Throw away :(', and opens it from there. Checks: xUnit 297, Vitest 57, typecheck, lint pass; npm run walk 12/12 (phone Pixel 7, desktop 1440x900). Screenshots: kitchen, groups, past-date-groups, past-date-kimchi-to-check and eggs-eaten OK at both sizes; Throw away alone on its desktop row stretches to full width.
+
+Ready on PR #42 (https://github.com/EatUp-O/EatUp/pull/42). AC evidence: #1 walk steps kitchen + groups (phone and desktop) show the five headings; #2 ExpiryTests (best-before window -> Urgency.Today with LookSmellTaste) and the groups/past-date-groups screenshots (Yoghurt, Bread under Eat now); #3 walk step groups checks the dashed Throw away card and that the food to eat starts below the food to sort out; #4 Unknown_use_by_food_past_its_date_is_to_check_the_package_not_to_throw_away (-1, -30), Food_past_its_date_says_whether_to_check_it_or_throw_it_out, walk steps past-date-groups and past-date-kimchi-to-check; #5 walk 12/12 at Pixel 7 and 1440x900, docs/decisions.md 2026-11-29 entry. Quality gate: Qodo PR review complete at head, 0 findings; Arnica no findings; CI passed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Phone and desktop now show the same five kitchen groups: Throw away :(, Check the package, Eat now (was Eat today), Within 2 days and Later. The domain has a new Urgency.CheckPackage: use-by food the catalogue doesn't know, past its date (however long), keeps its check-the-package advice under its own group instead of Throw away :(, per the product owner's 2026-11-29 decision; switched to best before it moves to Eat now for the 2-day fallback window. The food to sort out sits on its own row above the food to eat, and the throw-away card is flat and dashed on a lavender wash. Banner, suggestions and the daily reminder are unchanged (they use days left). Verified with xUnit 297, Vitest 57, typecheck, lint, and npm run walk 12/12 at phone and desktop size; the product owner agreed to the changed past-date walk step on PR #42. Follow-ups for the product owner: nb/fi texts (Sjekk pakken, Spis nå, Tarkista pakkaus, Syö nyt) await a native speaker; on desktop Throw away :( alone on its row stretches to full width.
+<!-- SECTION:FINAL_SUMMARY:END -->
