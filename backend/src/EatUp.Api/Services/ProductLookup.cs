@@ -1,8 +1,32 @@
 using System.Net;
 using System.Text.Json;
+using System.Threading.RateLimiting;
 using EatUp.Api.Domain;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace EatUp.Api.Services;
+
+/// <summary>
+/// One window for the whole single-user app, since behind a host's proxy every caller looks the same. It keeps the
+/// public demo deploy from flooding Open Food Facts, which allows 100 product reads a minute.
+/// </summary>
+public static class ProductLookupLimit
+{
+    public const string PolicyName = "product-lookup";
+    public const int PerMinute = 30;
+
+    public static IServiceCollection AddProductLookupLimit(this IServiceCollection services) =>
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddFixedWindowLimiter(PolicyName, window =>
+            {
+                window.PermitLimit = PerMinute;
+                window.Window = TimeSpan.FromMinutes(1);
+                window.QueueLimit = 0;
+            });
+        });
+}
 
 public interface IProductLookup
 {

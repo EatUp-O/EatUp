@@ -158,7 +158,8 @@ public static class Endpoints
         api.MapGet("/ingredients", async (Catalog catalog, Pantry pantry, string? search) =>
             catalog.Search(search, (await pantry.GetProfileAsync()).LanguageOrDefault).Take(20));
 
-        api.MapGet("/products/{barcode}", LookUpProductAsync).Produces<ProductDto>().ProducesValidationProblem();
+        api.MapGet("/products/{barcode}", LookUpProductAsync).Produces<ProductDto>().ProducesValidationProblem()
+            .RequireRateLimiting(ProductLookupLimit.PolicyName);
 
         api.MapGet("/suggestions", async (Pantry pantry, Catalog catalog, int? limit) =>
         {
