@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-29T12:50:00Z'
+updated_date: '2026-11-29T12:59:00Z'
 labels:
   - frontend
   - design
@@ -52,4 +52,6 @@ Research (Qodo PR history #31, #32, #41 + local code): groups come from the back
 
 <!-- SECTION:NOTES:BEGIN -->
 Blocked (PR #42, https://github.com/EatUp-O/EatUp/pull/42): implementation done and npm test/typecheck/lint pass; npm run walk passes 10 of 12. The existing flow-walk step 'use-by and unknown food are to throw away, best-before food to eat after a check' still expects Kimchi under 'Throw away :('; AC #4 moves it to 'Check the package'. The flow-walk rule says such a step changes only after the product owner agrees. Proposed: step 1 expects Kimchi under 'Check the package' (and not under 'Throw away :('), step 3 opens it from there, Kimchi comes from the kitchen seed. Question: may the agent change those two steps as proposed, or should they read differently? Reply /agent continue <answer> on PR #42 to resume.
+
+Round 1 (PR #42): the product owner agreed to the walk step change ('/agent continue yes mark as check the package'). The past-date step now expects Kimchi under 'Check the package', not 'Throw away :(', and opens it from there. Checks: xUnit 297, Vitest 57, typecheck, lint pass; npm run walk 12/12 (phone Pixel 7, desktop 1440x900). Screenshots: kitchen, groups, past-date-groups, past-date-kimchi-to-check and eggs-eaten OK at both sizes; Throw away alone on its desktop row stretches to full width.
 <!-- SECTION:NOTES:END -->
