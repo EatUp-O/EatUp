@@ -39,7 +39,7 @@ export function useLanguage(): Language {
 /** Best match for the browser's preferred languages, e.g. ["nb-NO", "en"] → Norwegian. */
 export function detectLanguage(preferred: readonly string[]): Language {
   for (const tag of preferred) {
-    const primary = tag.toLowerCase().split('-')[0]
+    const [primary = ''] = tag.toLowerCase().split('-')
     if (['nb', 'nn', 'no'].includes(primary)) return 'Norwegian'
     if (primary === 'fi') return 'Finnish'
     if (primary === 'en') return 'English'

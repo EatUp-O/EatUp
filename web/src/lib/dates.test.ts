@@ -12,6 +12,11 @@ describe('dates', () => {
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02')
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
   })
+
+  it('refuses a date that is not YYYY-MM-DD instead of making NaN dates', () => {
+    expect(() => addDays('2026-12', 1)).toThrow('2026-12')
+    expect(() => addDays('', 1)).toThrow('Not a YYYY-MM-DD date')
+  })
 })
 
 describe('daysLeft label', () => {
