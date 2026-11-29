@@ -1,9 +1,11 @@
 ---
 id: TASK-29
 title: Add Norwegian and Finnish copywriter skills
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-29T13:40:00Z'
+updated_date: '2026-11-29T13:40:00Z'
 labels:
   - factory
   - i18n
@@ -25,3 +27,12 @@ Agents write the nb and fi UI text themselves while building a ticket and only f
 - [ ] #3 agent-run and AGENTS.md say that new or changed nb/fi text goes through these skills before the local review
 - [ ] #4 Tried on real text: each skill run on PR #42's new keys, with its report saved in the task notes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Write .claude/skills/norwegian-copywriter/SKILL.md and finnish-copywriter/SKILL.md (context: fork, tools Read/Grep/Glob/Edit/Bash): input keys or the diff against origin/main, read en.ts meaning and where each string shows, rewrite only those values, report a table.
+2. One line each in agent-run step 2.4 and the AGENTS.md project note: new or changed nb/fi text goes through the skills before the local review.
+3. Try both skills on PR #42's new keys (urgency.CheckPackage, urgency.Today) without committing to #42; save the reports in the task notes. The rewrite on #42 itself goes through /agent continue.
+4. npm test, typecheck; Qodo local review; PR.
+<!-- SECTION:PLAN:END -->
