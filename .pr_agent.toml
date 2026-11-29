@@ -1,0 +1,5 @@
+# Qodo: post feedback on failed CI jobs on pull requests (GitHub only).
+[checks]
+enable_auto_checks_feedback = true
+# The default skips checks named like "lint"; ours is "Tests, typecheck, lint and API contract".
+excluded_checks_list = []
