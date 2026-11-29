@@ -1,8 +1,8 @@
 ---
 id: TASK-12
 title: >-
-  Group food as Throw away, Eat now, Within 2 days and Later on phone and
-  desktop
+  Group food as Throw away, Check the package, Eat now, Within 2 days and Later
+  on phone and desktop
 status: To Do
 assignee: []
 created_date: '2026-11-05T13:01:00Z'
