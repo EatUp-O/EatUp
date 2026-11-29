@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The job never pushes, so the token shouldn't stay in .git/config where later steps or artifacts could leak it.
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
         with:
