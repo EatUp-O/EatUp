@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-29T16:33:00Z'
-updated_date: '2026-11-29T16:54:00Z'
+updated_date: '2026-11-29T16:59:00Z'
 labels:
   - backend devops
 dependencies: []
@@ -16,7 +16,7 @@ ordinal: 24000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Day 20 of the Qodo hackathon needs a scheduled synthetic check against a running deployment, and EatUp has none: it is local-first (PLAN.md § 0, which allows a free host that wipes data on deploy). A free Render web service (no card) can run a Docker image built from the repo, but today the API serves only `/api` and the web app needs Vite, so a single service has nothing to run. The demo holds demo data only, is named as nonproduction, stays up a few days for the hackathon evaluation and is then deleted. Docker must not be needed on the developer machine (it would slow the work VM there); Render builds the image and CI checks the build.
+Day 20 of the Qodo hackathon needs a scheduled synthetic check against a running deployment, and EatUp has none: it is local-first (PLAN.md § 0, which allows a free host that wipes data on deploy). A free Render web service (no card) can run a Docker image built from the repo, but today the API serves only `/api` and the web app needs Vite, so a single service has nothing to run. The demo is a hobby-project demo with test data only, named as nonproduction. Docker must not be needed on the developer machine (it would slow the work VM there); Render builds the image and CI checks the build.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -61,5 +61,5 @@ Reviews: Qodo local review round 1 found 4 Medium (stale PLAN.md, the restart-wi
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-EatUp now runs as one container for a short-lived, nonproduction demo on the free plan of Render (Qodo hackathon Day 20). The root Dockerfile builds the web app and the API; the API serves the built web app (client routes get index.html, unknown /api paths stay 404) and maps nothing when there is no built app, so npm run dev is unchanged. A new CI job builds and smoke-tests the image, so no Docker is needed locally. Because the demo is public and has no login: it holds demo data only (Render wipes it on every restart and spin-down), never sends notifications, and barcode lookups are capped at 30 a minute for the whole app (locally too), so nobody can flood Open Food Facts through it. PLAN.md names the demo as its one hosting exception. Verified: 306 xUnit + 60 Vitest, 12 e2e, typecheck, lint, CI green including the container job, Qodo local and PR reviews with no open findings. Follow-up: delete the Render service after the evaluation.
+EatUp now runs as one container for a nonproduction demo of this hobby project, with test data only, on the free plan of Render (Qodo hackathon Day 20). The root Dockerfile builds the web app and the API; the API serves the built web app (client routes get index.html, unknown /api paths stay 404) and maps nothing when there is no built app, so npm run dev is unchanged. A new CI job builds and smoke-tests the image, so no Docker is needed locally. Because the demo is public and has no login: it holds demo data only (Render wipes it on every restart and spin-down), never sends notifications, and barcode lookups are capped at 30 a minute for the whole app (locally too), so nobody can flood Open Food Facts through it. PLAN.md names the demo as its one hosting exception. Verified: 306 xUnit + 60 Vitest, 12 e2e, typecheck, lint, CI green including the container job, Qodo local and PR reviews with no open findings.
 <!-- SECTION:FINAL_SUMMARY:END -->
