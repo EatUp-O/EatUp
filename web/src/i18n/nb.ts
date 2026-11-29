@@ -36,7 +36,8 @@ export const nb: Strings = {
 
   urgency: {
     Expired: 'Kast :(',
-    Today: 'Spis i dag',
+    CheckPackage: 'Sjekk pakken',
+    Today: 'Spis nå',
     Soon: 'Innen 2 dager',
     Later: 'Senere',
   },

@@ -1786,6 +1786,7 @@
       "Urgency": {
         "enum": [
           "Expired",
+          "CheckPackage",
           "Today",
           "Soon",
           "Later"

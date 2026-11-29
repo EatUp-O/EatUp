@@ -61,6 +61,7 @@ export const locationTone: Record<StorageLocation, string> = {
 
 export const urgencyTone: Record<Urgency, string> = {
   Expired: 'bg-gone hatch',
+  CheckPackage: 'bg-check',
   Today: 'bg-today',
   Soon: 'bg-soon',
   Later: 'bg-later',

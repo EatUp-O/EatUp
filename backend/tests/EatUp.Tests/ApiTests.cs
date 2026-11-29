@@ -257,7 +257,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
 
         Assert.Equal((Urgency.Today, ExpiryAdvice.LookSmellTaste), (yogurt.Urgency, yogurt.Advice));
         Assert.Equal((Urgency.Expired, ExpiryAdvice.None), (chicken.Urgency, chicken.Advice));
-        Assert.Equal((Urgency.Expired, ExpiryAdvice.CheckPackage), (kimchi.Urgency, kimchi.Advice));
+        Assert.Equal((Urgency.CheckPackage, ExpiryAdvice.CheckPackage), (kimchi.Urgency, kimchi.Advice));
     }
 
     [Fact]

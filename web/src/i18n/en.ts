@@ -37,7 +37,8 @@ export const en = {
 
   urgency: {
     Expired: 'Throw away :(',
-    Today: 'Eat today',
+    CheckPackage: 'Check the package',
+    Today: 'Eat now',
     Soon: 'Within 2 days',
     Later: 'Later',
   } satisfies Record<Urgency, string>,

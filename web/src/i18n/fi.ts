@@ -39,7 +39,8 @@ export const fi: Strings = {
 
   urgency: {
     Expired: 'Heitä pois :(',
-    Today: 'Syö tänään',
+    CheckPackage: 'Tarkista pakkaus',
+    Today: 'Syö nyt',
     Soon: '2 päivän sisällä',
     Later: 'Myöhemmin',
   },

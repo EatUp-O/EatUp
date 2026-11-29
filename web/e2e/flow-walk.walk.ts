@@ -6,10 +6,12 @@ import { addDays, localIsoDate } from '../src/lib/dates'
 import { addItem, removeAllItems } from './kitchen'
 
 // Every inventory column has something in it. Chicken is use by, so it is to throw away; the yoghurt is
-// best before and still worth a check, so it sits with the food to eat today.
+// best before and still worth a check, so it sits with the food to eat today. The catalogue doesn't know
+// kimchi, so it waits for a look at the package.
 const kitchen = [
   { name: 'Chicken', daysLeft: -1 },
   { name: 'Yoghurt', daysLeft: -1 },
+  { name: 'Kimchi', daysLeft: -1 },
   { name: 'Bread', daysLeft: 0 },
   { name: 'Eggs', daysLeft: 2 },
   { name: 'Rice', daysLeft: 30 },
@@ -160,6 +162,21 @@ test('food past its date: check the best-before food, throw out the rest', async
   })
 })
 
+test('the food to sort out sits apart from the food to eat', async ({ page }) => {
+  const sortOut = [text.urgency.Expired, text.urgency.CheckPackage].map((heading) => group(page, heading))
+  const toEat = [text.urgency.Today, text.urgency.Soon, text.urgency.Later].map((heading) => group(page, heading))
+
+  await test.step('throw away and check the package come first, the food to eat below them', async () => {
+    await page.goto('/')
+    const [throwAway] = sortOut
+    const [eatNow] = toEat
+    await expect(throwAway.getByRole('list')).toHaveCSS('border-top-style', 'dashed')
+    await expect(eatNow.getByRole('list')).toHaveCSS('border-top-style', 'solid')
+    expect(await top(toEat), 'food to eat starts below the food to sort out').toBeGreaterThanOrEqual(await bottom(sortOut))
+    await screenshot(page, 'groups')
+  })
+})
+
 test('the eaten buttons show a knife and fork', async ({ page }) => {
   await test.step('both eaten buttons on the edit screen, scrolled to as the user would', async () => {
     await page.goto('/')
@@ -182,6 +199,20 @@ async function expectNotCovered(target: Locator, cover: Locator) {
   if (!a || !b) throw new Error('Both elements must be on screen')
   const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
   expect(overlaps, 'covered by the navigation').toBe(false)
+}
+
+async function top(locators: Locator[]): Promise<number> {
+  return Math.min(...(await boxes(locators)).map((box) => box.y))
+}
+
+async function bottom(locators: Locator[]): Promise<number> {
+  return Math.max(...(await boxes(locators)).map((box) => box.y + box.height))
+}
+
+async function boxes(locators: Locator[]) {
+  const found = await Promise.all(locators.map((locator) => locator.boundingBox()))
+  if (found.some((box) => box === null)) throw new Error('Every group must be on screen')
+  return found.filter((box) => box !== null)
 }
 
 function group(page: Page, heading: string): Locator {

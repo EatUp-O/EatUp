@@ -6,8 +6,11 @@ public enum ItemStatus { Active, Used, Discarded }
 
 public enum ConsumeOutcome { Used, Discarded }
 
-/// <summary>Expired: throw it out. Today: eat it today, best-before food still worth checking included.</summary>
-public enum Urgency { Expired, Today, Soon, Later }
+/// <summary>
+/// Expired: throw it out. CheckPackage: past its date, but only the package says whether it was use by.
+/// Today: eat it now, best-before food still worth checking included.
+/// </summary>
+public enum Urgency { Expired, CheckPackage, Today, Soon, Later }
 
 /// <summary>What the package date means: past use by the food may be unsafe, past best before it is often still fine.</summary>
 public enum ExpiryKind { UseBy, BestBefore }
