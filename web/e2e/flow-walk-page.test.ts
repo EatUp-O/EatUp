@@ -61,6 +61,29 @@ describe('flowWalkPage', () => {
     expect(failed).toContain('src="desktop/failure.png"')
   })
 
+  it('counts a step that failed on both sizes once', () => {
+    const page = flowWalkPage([], [failure({ project: 'phone' }), failure({ project: 'desktop' })], 'failed')
+
+    expect(page).toContain('1 step failed')
+    expect(page).not.toContain('2 steps failed')
+  })
+
+  it('never says every step passed when no step ran', () => {
+    const page = flowWalkPage([], [], 'passed')
+
+    expect(page).not.toContain('Every step passed')
+    expect(page).toContain('No steps ran, so nothing was checked')
+  })
+
+  it('says the walk stopped early when it ended before every test ran, even without a failed step', () => {
+    for (const status of ['interrupted', 'timedout', 'failed'] as const) {
+      const page = flowWalkPage([shot({})], [], status)
+
+      expect(page).not.toContain('Every step passed')
+      expect(page).toContain('The walk stopped early')
+    }
+  })
+
   it('shows a test whose only step failed, so a failure never disappears from the page', () => {
     const page = flowWalkPage([], [failure({ test: 'a new test', line: 5 })])
 

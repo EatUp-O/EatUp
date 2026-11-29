@@ -1,6 +1,6 @@
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-import type { FullConfig, Reporter, TestCase, TestResult } from '@playwright/test/reporter'
+import type { FullConfig, FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter'
 import { flowWalkPage, screenshotAnnotation, type WalkFailure, type WalkShot } from './flow-walk-page'
 
 type ReportedStep = { title: string; category: string; error?: unknown; steps: ReportedStep[] }
@@ -22,9 +22,11 @@ export default class FlowWalkReporter implements Reporter {
     if (result.status !== 'passed' && result.status !== 'skipped') this.failures.push(this.failureOf(where, result))
   }
 
-  onEnd() {
+  onEnd(result: FullResult) {
     if (!this.outputDir) return
-    writeFileSync(join(this.outputDir, 'index.html'), flowWalkPage(this.shots, this.failures))
+    // A walk that ran no test never creates the folder.
+    mkdirSync(this.outputDir, { recursive: true })
+    writeFileSync(join(this.outputDir, 'index.html'), flowWalkPage(this.shots, this.failures, result.status))
   }
 
   private failureOf(where: Where, result: TestResult): WalkFailure {

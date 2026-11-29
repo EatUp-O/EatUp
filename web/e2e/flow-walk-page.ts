@@ -5,6 +5,9 @@ export type WalkShot = { test: string; line: number; project: string; step: stri
 /** A test that failed at one size: the step it failed in, its error and, when Playwright took one, the screen at that moment. */
 export type WalkFailure = { test: string; line: number; project: string; step: string; message: string; file?: string }
 
+/** How the whole walk ended, as Playwright reports it. */
+export type RunStatus = 'passed' | 'failed' | 'timedout' | 'interrupted'
+
 export const screenshotAnnotation = 'flow-walk-screenshot'
 const sizes = ['phone', 'desktop'] as const
 
@@ -12,7 +15,7 @@ type Step = { name: string; files: Map<string, string> }
 type WalkTest = { title: string; line: number; steps: Map<string, Step>; failures: WalkFailure[] }
 
 /** A page that opens from disk and shows every step's phone and desktop screenshots side by side, and every failure. */
-export function flowWalkPage(shots: WalkShot[], failures: WalkFailure[] = []): string {
+export function flowWalkPage(shots: WalkShot[], failures: WalkFailure[] = [], runStatus: RunStatus = 'passed'): string {
   const tests = groupByTest(shots, failures)
   const body = tests.length === 0 ? '<p>No screenshots: the walk took none.</p>' : tests.map(testSection).join('\n')
   return `<!doctype html>
@@ -37,17 +40,20 @@ export function flowWalkPage(shots: WalkShot[], failures: WalkFailure[] = []): s
 </head>
 <body>
 <h1>EatUp flow walk</h1>
-${summary(failures)}
+${summary(shots, failures, runStatus)}
 ${body}
 </body>
 </html>
 `
 }
 
-function summary(failures: WalkFailure[]): string {
-  if (failures.length === 0) return '<p class="passed">Every step passed on phone and desktop.</p>'
-  const steps = failures.length === 1 ? '1 step failed' : `${failures.length} steps failed`
-  return `<p class="failed">${steps}: see the red parts below.</p>`
+// A green line only for a walk that ran to the end, took screenshots and had no failure.
+function summary(shots: WalkShot[], failures: WalkFailure[], runStatus: RunStatus): string {
+  const failedSteps = new Set(failures.map((failure) => `${failure.test} › ${failure.step}`)).size
+  if (failedSteps > 0) return `<p class="failed">${failedSteps === 1 ? '1 step failed' : `${failedSteps} steps failed`}: see the red parts below.</p>`
+  if (runStatus !== 'passed') return `<p class="failed">The walk stopped early (${runStatus}), so not everything was checked.</p>`
+  if (shots.length === 0) return '<p class="failed">No steps ran, so nothing was checked.</p>'
+  return '<p class="passed">Every step passed on phone and desktop.</p>'
 }
 
 function groupByTest(shots: WalkShot[], failures: WalkFailure[]): WalkTest[] {
