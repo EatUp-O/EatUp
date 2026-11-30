@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-30T13:34:00Z'
+updated_date: '2026-11-30T14:02:00Z'
 labels:
   - backend
   - domain
@@ -58,4 +58,6 @@ Copy: Norwegian copywriter changed LowProteinDays ('Lite protein på N av dagene
 Flow walk skipped: nothing on screen changes until TASK-13.4.
 Checks: npm run typecheck, lint, npm test (dotnet 325, Vitest 83), npm run e2e 13/13.
 Qodo local review: round 1 found 'Legume suggestions reach users allergic to soy, peanut or lupin' (Security, High): valid, fixed test-first after a planning agent checked the plan; round 2 resolved it with no new findings. No Low findings.
+
+Blocked on PR #51 (Qodo PR review, 2 Medium, both valid): the fast-food rule can never fire (every catalogue recipe has UltraProcessed false, free text isn't judged), and its text says 'Fast food' although the tag covers ready meals too. Asked the product owner to choose: drop the rule for now, match fast-food words in free text, keep it for TASK-13.4 (accepted risk), or add ready-meal recipes. The wording follows the answer.
 <!-- SECTION:NOTES:END -->
