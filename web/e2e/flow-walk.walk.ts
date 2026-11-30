@@ -124,6 +124,35 @@ test('an estimated date says to check the package until a date is entered', asyn
   })
 })
 
+test('the shelf-life hint shows only with a suggested date', async ({ page }) => {
+  const expiry = page.getByLabel(text.form.expiry)
+  const hint = page.getByText(text.form.expiryHint)
+
+  await test.step('pasta in the fridge gets no suggested date and no hint', async () => {
+    await page.goto('/')
+    await visible(page.getByRole('link', { name: text.inventory.add })).click()
+    await page.getByLabel(text.form.name).fill('Pasta')
+    // The catalogue's best before shows the match has arrived, so the empty date isn't just a slow lookup.
+    await expect(kindButton(page, 'BestBefore')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expiry).toHaveValue('')
+    await expect(hint).toHaveCount(0)
+    await screenshot(page, 'no-shelf-life-no-hint')
+  })
+
+  await test.step('in the cupboard it gets a year and the hint', async () => {
+    await page.getByRole('button', { name: text.location.Cupboard }).click()
+    await expect(expiry).toHaveValue(addDays(localIsoDate(), 365))
+    await expect(hint).toBeVisible()
+    await screenshot(page, 'shelf-life-hint')
+  })
+
+  await test.step('back in the fridge the suggestion and the hint go away', async () => {
+    await page.getByRole('button', { name: text.location.Fridge }).click()
+    await expect(expiry).toHaveValue('')
+    await expect(hint).toHaveCount(0)
+  })
+})
+
 test('the "eating soon" banner shows every name in full', async ({ page, request }) => {
   // With the kitchen's yoghurt, bread and eggs: four urgent items, the case the ticket names.
   await addItem(request, 'Mushrooms', 0)

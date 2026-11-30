@@ -5,10 +5,10 @@ import {
   api, ApiError, type ConsumeOutcome, type ExpiryKind, type Ingredient, type Item, type ItemInput, type Product, type StorageLocation,
 } from '../../api'
 import { storedUnit, strings, unitLabel } from '../../strings'
-import { addDays, localIsoDate } from '../../lib/dates'
+import { localIsoDate } from '../../lib/dates'
 import { locationAfterOpening } from '../../lib/storage'
 import { findTypedIngredient } from '../../lib/ingredients'
-import { sentExpiryEstimated } from '../../lib/expiryEstimate'
+import { formExpiryDate, sentExpiryEstimated } from '../../lib/expiryEstimate'
 import { formExpiryKind, sameName, type KindPick } from '../../lib/expiryKind'
 import { KnifeAndForkIcon, TrashIcon, locationIcon, locationTone } from '../../icons'
 import { ScanBarcodeButton } from './ScanBarcodeButton'
@@ -34,7 +34,7 @@ function ItemForm({ existing }: { existing?: Item }) {
   const [quantity, setQuantity] = useState(existing?.quantity ?? 1)
   const [unit, setUnit] = useState(unitLabel(existing?.unit ?? 'pcs'))
   const [location, setLocation] = useState<StorageLocation>(existing?.location ?? 'Fridge')
-  const [expiryDate, setExpiryDate] = useState(existing?.expiryDate ?? '')
+  const [enteredExpiryDate, setEnteredExpiryDate] = useState(existing?.expiryDate ?? '')
   const [expiryTouched, setExpiryTouched] = useState(existing !== undefined)
   const [dateConfirmed, setDateConfirmed] = useState(false)
   const [kindPick, setKindPick] = useState<KindPick | null>(null)
@@ -46,7 +46,6 @@ function ItemForm({ existing }: { existing?: Item }) {
   const [usedAmount, setUsedAmount] = useState(1)
   const [scanned, setScanned] = useState(false)
   const nameMissing = scanned && !name.trim()
-  const expiryMissing = scanned && !expiryDate
 
   const ingredients = useQuery({
     queryKey: ['ingredients', name.trim().toLowerCase()],
@@ -56,18 +55,14 @@ function ItemForm({ existing }: { existing?: Item }) {
   })
   const match: Ingredient | undefined = findTypedIngredient(ingredients.data, name)
   const expiryKind = formExpiryKind(name, kindPick, existing, match)
+  const expiryDate = formExpiryDate(enteredExpiryDate, expiryTouched, match, location, localIsoDate())
+  const expiryMissing = scanned && !expiryDate
   const expiryEstimated = sentExpiryEstimated(existing, expiryDate, expiryTouched, dateConfirmed)
-  const confirmDate = () => {
+  const enterDate = (date: string) => {
+    setEnteredExpiryDate(date)
     setExpiryTouched(true)
     setDateConfirmed(true)
   }
-
-  // Picking a known ingredient suggests an expiry date from its typical shelf life.
-  useEffect(() => {
-    if (!match) return
-    const days = match.shelfLifeDays[location]
-    if (!expiryTouched && days !== undefined) setExpiryDate(addDays(localIsoDate(), days))
-  }, [match, location, expiryTouched])
 
   // An effect, not the click handler, so it still applies when the ingredient arrives after "opened" is ticked.
   useEffect(() => {
@@ -89,14 +84,13 @@ function ItemForm({ existing }: { existing?: Item }) {
     setLocationPicked(false)
   }
 
-  // A barcode never carries the expiry date, so it's cleared for the shelf-life suggestion or the user.
+  // A barcode never carries the expiry date, so the date goes back to the shelf-life suggestion, or empty, for the user.
   const applyScannedProduct = (product: Product) => {
     setName(product.name ?? '')
     if (product.quantity) {
       setQuantity(product.quantity)
       setUnit(unitLabel(product.unit ?? 'pcs'))
     }
-    setExpiryDate('')
     setExpiryTouched(false)
     setDateConfirmed(false)
     setKindPick(null)
@@ -200,10 +194,12 @@ function ItemForm({ existing }: { existing?: Item }) {
         <div>
           <label className="label" htmlFor="expiry">{strings.form.expiry}</label>
           <input id="expiry" className={`input ${expiryMissing ? 'border-danger' : ''}`} type="date" value={expiryDate}
-            onChange={(e) => { setExpiryDate(e.target.value); confirmDate() }} />
-          {((match && !expiryTouched) || (existing && expiryEstimated)) && <p className="mt-1 text-xs text-muted">{strings.form.expiryHint}</p>}
+            onChange={(e) => enterDate(e.target.value)} />
           {expiryEstimated && (
-            <button type="button" className="mt-1 text-xs font-bold underline" onClick={confirmDate}>{strings.form.matchesPackage}</button>
+            <>
+              <p className="mt-1 text-xs text-muted">{strings.form.expiryHint}</p>
+              <button type="button" className="mt-1 text-xs font-bold underline" onClick={() => enterDate(expiryDate)}>{strings.form.matchesPackage}</button>
+            </>
           )}
           {expiryMissing && <p className="mt-1 text-xs text-danger">{strings.scan.fillExpiry}</p>}
         </div>
