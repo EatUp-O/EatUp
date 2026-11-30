@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-26T13:31:00Z'
-updated_date: '2026-11-30T11:13:00Z'
+updated_date: '2026-11-30T12:37:00Z'
 labels:
   - frontend
   - design
@@ -25,12 +25,12 @@ One tap on an inventory row's eaten or bin button records the food at once, and 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The first tap on a row's eaten or bin button turns it into a labelled confirm ("Eaten?" or "Throw out?") and records nothing; a second tap records it
-- [ ] #2 An unconfirmed button goes back to normal after a few seconds or when the user taps elsewhere, without recording anything
-- [ ] #3 Every button on the edit screen that records or deletes the item asks the same way before acting
-- [ ] #4 It works by touch on phone and by mouse and keyboard on desktop, and the confirm text is in en, nb and fi
-- [ ] #5 The flow walk shows the confirm step at phone and desktop size
-- [ ] #6 The edit screen's two eaten buttons have distinct labels, one for all of it and one for the amount typed (product owner, 2026-11-26)
+- [x] #1 The first tap on a row's eaten or bin button turns it into a labelled confirm ("Eaten?" or "Throw out?") and records nothing; a second tap records it
+- [x] #2 An unconfirmed button goes back to normal after a few seconds or when the user taps elsewhere, without recording anything
+- [x] #3 Every button on the edit screen that records or deletes the item asks the same way before acting
+- [x] #4 It works by touch on phone and by mouse and keyboard on desktop, and the confirm text is in en, nb and fi
+- [x] #5 The flow walk shows the confirm step at phone and desktop size
+- [x] #6 The edit screen's two eaten buttons have distinct labels, one for all of it and one for the amount typed (product owner, 2026-11-26)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -44,3 +44,24 @@ Findings (local code + Qodo PR history): rows in InventoryPage (ItemRow) call co
 5. Flow walk: new steps for the row confirm (phone + desktop screenshots), timeout, tap elsewhere, keyboard, and the edit screen confirms. Existing steps that tap these buttons once (eggs eaten, lone group, both eaten buttons) change only after the product owner agrees.
 6. Checks, Qodo local review.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented: ConfirmButton (web/src/features/inventory/ConfirmButton.tsx) turns a button into its confirm label on the first tap and acts only on the second; it goes back after 4 s, on a tap/click anywhere else (document pointerdown, since touch browsers don't always move focus), on blur and on Escape. Used on the row eaten/bin buttons and on the edit screen's four outcome buttons, now in an OutcomeCard component. Save stays one tap (it records an edit, not an outcome). New .btn-confirm style (inverted ink) marks a button waiting for its second tap.
+
+AC evidence (npm run walk, test 'eating, throwing out and deleting ask first', phone with tap() and desktop with click(), 18/18 pass):
+- #1: steps 'the first tap on eaten asks "Eaten?" and records nothing' (waste stats unchanged), 'a second tap records it', 'the first tap on the bin asks "Throw out?"'.
+- #2: steps 'tapping elsewhere puts it back without recording', 'left alone, it goes back after a few seconds'.
+- #3: steps 'every button on the edit screen that records or deletes asks first' (all four, only the last tapped stays armed), 'a second tap on delete removes the item'.
+- #4: tap on phone, click on desktop, step 'the keyboard asks the same way, and Escape cancels'; texts in en, nb, fi (the Strings type enforces the same keys; nb and fi checked by the copywriter skills).
+- #5: screenshots row-confirm-eaten, row-confirm-throw-out and edit-confirm-delete at phone and desktop size.
+- #6: 'Mark this much eaten' and 'Mark all of it eaten'; existing step 'both eaten buttons on the edit screen' finds each by its own label.
+
+Existing walk steps changed with the product owner's OK (2026-11-30): eggs eaten and lone group tap twice; the eaten-buttons step finds the two new labels.
+
+Copy: Norwegian copywriter changed form.markAmountUsed to 'Merk mengden som spist' and kept the rest; Finnish copywriter kept all. Both flagged, for the product owner: amounts aren't locale-formatted ('0.5' not '0,5') and units have no plural forms, in confirm.eatenAmount and the existing list row; Finnish 'Käytitkö osan?' above the field says 'used' while the buttons say 'eaten'.
+
+Checks: npm run typecheck, npm run lint, npm test (dotnet 306, Vitest 82) pass.
+Qodo local review (standard effort, complete): no findings.
+<!-- SECTION:NOTES:END -->
