@@ -6,15 +6,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EatUp.Api;
 
-/// <summary>Date and slot are required: left out, they would quietly become 0001-01-01 and breakfast.</summary>
+/// <summary>
+/// Date and slot are required: left out, they would quietly become 0001-01-01 and breakfast. FastFood is nullable only so
+/// the generated client type marks it optional; left out, the meal isn't fast food.
+/// </summary>
 public record PlannedMealInput(
     [property: JsonRequired] DateOnly Date,
     [property: JsonRequired] MealSlot Slot,
     string? RecipeKey = null,
     string? FreeText = null,
-    bool FastFood = false)
+    bool? FastFood = null)
 {
-    public MealChoice ToChoice() => new(Date, Slot, RecipeKey, FreeText, FastFood);
+    public MealChoice ToChoice() => new(Date, Slot, RecipeKey, FreeText, FastFood ?? false);
 }
 
 public record PlannedMealDto(int Id, DateOnly Date, MealSlot Slot, string? RecipeKey, string? RecipeTitle, string? FreeText, bool FastFood);

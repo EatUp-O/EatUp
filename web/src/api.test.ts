@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, type ItemInput } from './api'
+import type { components } from './api-schema'
 import { setLanguage } from './strings'
 
 function respondWith(status: number, problem: unknown) {
@@ -46,5 +47,13 @@ describe('API writes', () => {
     await api.deleteItem(1)
     expect(fetchSpy).toHaveBeenCalledOnce()
     expect(fetchSpy.mock.lastCall?.[0].headers.get('X-EatUp')).toBe('1')
+  })
+})
+
+describe('API contract', () => {
+  it('lets a planned meal leave out the fast-food mark, as the API does', () => {
+    // The type is the test: tsc fails when the generated contract makes the optional mark required.
+    const soup: components['schemas']['PlannedMealInput'] = { date: '2026-12-01', slot: 'Lunch', freeText: 'Soup' }
+    expect(soup).not.toHaveProperty('fastFood')
   })
 })

@@ -1234,8 +1234,7 @@ export interface components {
             slot: components["schemas"]["MealSlot"];
             recipeKey?: null | string;
             freeText?: null | string;
-            /** @default false */
-            fastFood: boolean;
+            fastFood?: null | boolean;
         };
         ProblemDetails: {
             type?: null | string;

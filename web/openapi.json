@@ -1483,8 +1483,10 @@
             ]
           },
           "fastFood": {
-            "type": "boolean",
-            "default": false
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
