@@ -14,8 +14,6 @@ public class WeeklyFeedbackTests
         Dish("plain-pasta", ProteinSource.None),
         Dish("steak", ProteinSource.RedMeat),
         Dish("sausages", ProteinSource.ProcessedMeat),
-        Dish("burger", ProteinSource.RedMeat, ultraProcessed: true),
-        Dish("pizza", ProteinSource.Dairy, ultraProcessed: true),
     ]);
 
     [Fact]
@@ -61,17 +59,34 @@ public class WeeklyFeedbackTests
         Assert.Empty(Analyse(new UserProfile(), Meal(0, "plain-pasta"), Note(0, "chicken salad"), Meal(1, "plain-pasta"), Meal(2, "salmon")));
 
     [Fact]
-    public void Fast_food_three_times_is_flagged()
+    public void Meals_marked_as_fast_food_three_times_are_flagged()
     {
-        var feedback = Single(Analyse(new UserProfile(), Meal(0, "burger"), Meal(1, "pizza"), Meal(2, "pizza"), Meal(3, "salmon")), WeeklyFeedbackKind.FastFood);
+        var week = Analyse(new UserProfile(), FastFood(0, "takeaway pizza"), FastFood(1, "kebab"), FastFood(2, "burger"), Meal(3, "salmon"));
 
+        var feedback = Single(week, WeeklyFeedbackKind.FastFood);
         Assert.Equal(3, feedback.Count);
         Assert.Empty(feedback.Suggestions);
     }
 
     [Fact]
     public void Fast_food_twice_is_not_flagged() =>
-        Assert.Empty(Analyse(new UserProfile(), Meal(0, "pizza"), Meal(1, "pizza"), Meal(2, "salmon")));
+        Assert.Empty(Analyse(new UserProfile(), FastFood(0, "pizza"), FastFood(1, "pizza"), Meal(2, "salmon")));
+
+    [Fact]
+    public void A_week_of_fast_food_free_text_gets_only_the_fast_food_feedback()
+    {
+        var week = Analyse(new UserProfile(), FastFood(0, "pizza"), FastFood(1, "burger"), FastFood(2, "kebab"), Note(3, "soup"));
+
+        Assert.Equal([WeeklyFeedbackKind.FastFood], week.Select(f => f.Kind));
+    }
+
+    [Fact]
+    public void A_recipe_meal_marked_as_fast_food_counts_too()
+    {
+        var week = Analyse(new UserProfile(), Meal(0, "salmon") with { FastFood = true }, FastFood(1, "pizza"), FastFood(2, "pizza"));
+
+        Assert.Equal(3, Single(week, WeeklyFeedbackKind.FastFood).Count);
+    }
 
     [Fact]
     public void Red_or_processed_meat_more_than_three_times_suggests_swapping_the_extra_for_legumes()
@@ -148,13 +163,15 @@ public class WeeklyFeedbackTests
     public void A_recipe_no_longer_in_the_catalogue_counts_like_free_text() =>
         Assert.Empty(Analyse(new UserProfile(), Meal(0, "retired-recipe"), Meal(1, "retired-recipe")));
 
-    private static Recipe Dish(string key, ProteinSource protein, bool omega3 = false, bool ultraProcessed = false) =>
-        Rec(key) with { Nutrition = new NutritionTags(protein, omega3, VegetablePortions: 1, ultraProcessed) };
+    private static Recipe Dish(string key, ProteinSource protein, bool omega3 = false) =>
+        Rec(key) with { Nutrition = new NutritionTags(protein, omega3, VegetablePortions: 1) };
 
     private static MealChoice Meal(int day, string recipeKey, MealSlot slot = MealSlot.Dinner) =>
         new(Monday.AddDays(day), slot, recipeKey, null);
 
     private static MealChoice Note(int day, string text) => new(Monday.AddDays(day), MealSlot.Lunch, null, text);
+
+    private static MealChoice FastFood(int day, string text) => Note(day, text) with { FastFood = true };
 
     private static IReadOnlyList<WeeklyFeedback> Analyse(UserProfile profile, params MealChoice[] meals) =>
         WeeklyFeedbackRules.Analyse(meals, profile, Dishes);

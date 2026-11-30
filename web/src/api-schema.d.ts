@@ -1226,6 +1226,7 @@ export interface components {
             recipeKey: null | string;
             recipeTitle: null | string;
             freeText: null | string;
+            fastFood: boolean;
         };
         PlannedMealInput: {
             /** Format: date */
@@ -1233,6 +1234,8 @@ export interface components {
             slot: components["schemas"]["MealSlot"];
             recipeKey?: null | string;
             freeText?: null | string;
+            /** @default false */
+            fastFood: boolean;
         };
         ProblemDetails: {
             type?: null | string;

@@ -1,7 +1,7 @@
 namespace EatUp.Api.Domain;
 
-/// <summary>What the user wants to eat in one slot: a catalogue recipe or free text, never both.</summary>
-public record MealChoice(DateOnly Date, MealSlot Slot, string? RecipeKey, string? FreeText);
+/// <summary>What the user wants to eat in one slot: a catalogue recipe or free text, never both, and whether it is fast food.</summary>
+public record MealChoice(DateOnly Date, MealSlot Slot, string? RecipeKey, string? FreeText, bool FastFood = false);
 
 public static class MealPlanning
 {

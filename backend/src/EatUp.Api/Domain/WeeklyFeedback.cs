@@ -31,22 +31,22 @@ public static class WeeklyFeedbackRules
         [FoodSuggestion.Dairy] = (AnimalProduct.Dairy, [Allergen.Milk]),
     };
 
-    // Tags is null for free text and for a recipe that has left the catalogue: there is nothing to judge.
-    private record MealNutrition(DateOnly Date, NutritionTags? Tags);
+    // Tags is null for free text and for a recipe that has left the catalogue: only its fast-food mark can be judged.
+    private record MealNutrition(DateOnly Date, bool FastFood, NutritionTags? Tags);
 
     public static IReadOnlyList<WeeklyFeedback> Analyse(IEnumerable<MealChoice> meals, UserProfile profile, Catalog catalog)
     {
-        var week = meals.Select(m => new MealNutrition(m.Date, catalog.FindRecipe(m.RecipeKey)?.Nutrition)).ToList();
+        var week = meals.Select(m => new MealNutrition(m.Date, m.FastFood, catalog.FindRecipe(m.RecipeKey)?.Nutrition)).ToList();
         var dishes = week.Select(m => m.Tags).OfType<NutritionTags>().ToList();
-        if (dishes.Count == 0) return [];
 
-        WeeklyFeedback?[] feedback = [NoOmega3(dishes, profile), LowProteinDays(week, profile), FastFood(dishes), RedMeat(dishes, profile)];
+        WeeklyFeedback?[] feedback = [NoOmega3(dishes, profile), LowProteinDays(week, profile), FastFood(week), RedMeat(dishes, profile)];
         return feedback.OfType<WeeklyFeedback>().ToList();
     }
 
+    // Without recipes there is nothing to say about omega-3, rather than "none this week".
     private static WeeklyFeedback? NoOmega3(List<NutritionTags> dishes, UserProfile profile)
     {
-        if (dishes.Any(d => d.Omega3)) return null;
+        if (dishes.Count == 0 || dishes.Any(d => d.Omega3)) return null;
         var sources = Suitable(profile, FoodSuggestion.OilyFish, FoodSuggestion.Walnuts, FoodSuggestion.Flaxseed, FoodSuggestion.ChiaSeeds);
         return new(WeeklyFeedbackKind.NoOmega3, 0, 0, sources);
     }
@@ -59,9 +59,9 @@ public static class WeeklyFeedbackRules
         return new(WeeklyFeedbackKind.LowProteinDays, days, 0, Suitable(profile, FoodSuggestion.Legumes, FoodSuggestion.Eggs, FoodSuggestion.Dairy));
     }
 
-    private static WeeklyFeedback? FastFood(List<NutritionTags> dishes)
+    private static WeeklyFeedback? FastFood(List<MealNutrition> week)
     {
-        var meals = dishes.Count(d => d.UltraProcessed);
+        var meals = week.Count(m => m.FastFood);
         if (meals <= FastFoodMealsAllowed) return null;
         return new(WeeklyFeedbackKind.FastFood, meals, 0, []);
     }
