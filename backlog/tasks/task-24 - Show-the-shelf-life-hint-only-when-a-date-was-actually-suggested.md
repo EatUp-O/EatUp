@@ -1,13 +1,13 @@
 ---
 id: TASK-24
 title: Show the shelf-life hint only when a date was actually suggested
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-26T16:13:00Z'
-updated_date: '2026-11-30T08:48:00Z'
+updated_date: '2026-11-30T10:01:00Z'
 labels:
   - frontend
-  - ready-for-agent
 milestone: m-1
 dependencies: []
 priority: low
