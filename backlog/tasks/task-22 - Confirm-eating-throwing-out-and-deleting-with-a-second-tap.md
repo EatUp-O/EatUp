@@ -4,10 +4,11 @@ title: Confirm eating, throwing out and deleting with a second tap
 status: To Do
 assignee: []
 created_date: '2026-11-26T13:31:00Z'
-updated_date: '2026-11-26T16:14:00Z'
+updated_date: '2026-11-30T08:48:00Z'
 labels:
   - frontend
   - design
+  - ready-for-agent
 milestone: m-1
 dependencies:
   - TASK-21
