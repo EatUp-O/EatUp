@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-26T16:13:00Z'
-updated_date: '2026-11-30T10:03:00Z'
+updated_date: '2026-11-30T10:43:00Z'
 labels:
   - frontend
 milestone: m-1
@@ -31,10 +31,10 @@ The add form shows "Suggested from typical shelf life. Check the package!" whene
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Findings (local code + Qodo PR history): ItemFormPage's suggestion effect returns early without a match and only sets the date when the catalogue has days for the place, so an untouched date is never cleared (Pasta in Fridge keeps '', a switch from Milk/Fridge to Cupboard keeps the stale Fridge date). The hint shows on 'match && !expiryTouched', independent of the date. PR #36 (TASK-26) added sentExpiryEstimated, which for a new item is exactly 'untouched and holds a date', and listed this bug as known; there are no component tests, so form logic is tested as pure lib functions.
+Findings (local code + Qodo PR history): ItemFormPage's suggestion effect returned early without a match and only set the date when the catalogue had days for the place, so an untouched date was never cleared (Pasta in Fridge kept '', a switch from Milk/Fridge to Cupboard kept the stale Fridge date). The hint showed on 'match && !expiryTouched', independent of the date. PR #36 (TASK-26) added sentExpiryEstimated, which for a new item is exactly 'untouched and holds a date', and listed this bug as known; there are no component tests, so form logic is tested as pure lib functions.
 1. Test first: suggestedExpiryDate(match, location, today) in lib/expiryEstimate returns today + shelf-life days, or '' when there is no match or no shelf life for the place.
-2. ItemFormPage: while the date is untouched, set it to suggestedExpiryDate (clears a stale suggestion; an unknown name leaves the date to the backend, as sentExpiryEstimated already assumes).
+2. Test first: formExpiryDate(enteredDate, expiryTouched, match, location, today) returns the user's own date once set, otherwise the current suggestion. ItemFormPage derives its date from it instead of copying the suggestion into state with an effect (revised after Qodo round 1: a same-name barcode scan left the effect's inputs unchanged and the date blank).
 3. Show the hint on expiryEstimated (the same condition as 'Matches the package'), so it shows only while the form holds a suggested or stored estimated date.
-4. Flow walk: Pasta in Fridge has an empty date and no hint; picking Cupboard suggests a date and shows the hint.
+4. Flow walk: Pasta in Fridge has an empty date and no hint; picking Cupboard suggests a date and shows the hint; back to Fridge clears both.
 5. Checks, flow-walk skill, Qodo local review.
 <!-- SECTION:PLAN:END -->
