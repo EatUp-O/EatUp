@@ -4,10 +4,12 @@ title: Prefer recipes that use expiring food when planning
 status: To Do
 assignee: []
 created_date: '2026-11-05T13:02:00Z'
+updated_date: '2026-11-30T08:49:00Z'
 labels:
   - backend
   - frontend
   - domain
+  - ready-for-agent
 milestone: m-3
 dependencies:
   - TASK-13.4
