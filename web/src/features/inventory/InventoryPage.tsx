@@ -8,6 +8,7 @@ import { kitchenRows } from '../../lib/kitchenRows'
 import { nameMatches } from '../../lib/search'
 import { TonightCard } from '../suggestions/TonightCard'
 import { useSuggestions } from '../suggestions/useSuggestions'
+import { ConfirmButton } from './ConfirmButton'
 import { SearchField } from './InventorySearch'
 
 const locations: StorageLocation[] = ['Fridge', 'Freezer', 'Cupboard', 'Counter']
@@ -173,14 +174,14 @@ function ItemRow({ item, onConsumeSettled }: ItemRowProps) {
         {item.expiryEstimated && <span className="text-[13px] text-muted">{strings.inventory.estimated}</span>}
         <AdviceLine advice={item.advice} />
       </Link>
-      <button className="icon-btn bg-later" aria-label={strings.inventory.markUsed(item.name)}
-        disabled={consume.isPending} onClick={() => consume.mutate('Used')}>
+      <ConfirmButton className="icon-btn bg-later" armedClassName="btn-confirm" label={strings.inventory.markUsed(item.name)}
+        confirmLabel={strings.confirm.eaten} disabled={consume.isPending} onConfirm={() => consume.mutate('Used')}>
         <KnifeAndForkIcon size={22} />
-      </button>
-      <button className="icon-btn" aria-label={strings.inventory.markTossed(item.name)}
-        disabled={consume.isPending} onClick={() => consume.mutate('Discarded')}>
+      </ConfirmButton>
+      <ConfirmButton className="icon-btn" armedClassName="btn-confirm" label={strings.inventory.markTossed(item.name)}
+        confirmLabel={strings.confirm.throwOut} disabled={consume.isPending} onConfirm={() => consume.mutate('Discarded')}>
         <TrashIcon />
-      </button>
+      </ConfirmButton>
     </li>
   )
 }

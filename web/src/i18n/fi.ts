@@ -77,9 +77,18 @@ export const fi: Strings = {
     delete: 'Poista',
     useSome: 'Käytitkö osan?',
     amountUsed: 'Määrä',
-    markUsed: 'Merkitse käytetyksi',
+    markAmountUsed: 'Merkitse tämä määrä syödyksi',
+    markAllUsed: 'Merkitse kaikki syödyksi',
     markTossed: 'Heitetty pois',
     units: { pcs: 'kpl', can: 'purkkia' },
+  },
+
+  confirm: {
+    eaten: 'Syöty?',
+    eatenAmount: (amount: number, unit: string) => `${amount} ${unit} syöty?`,
+    eatenAll: 'Kaikki syöty?',
+    throwOut: 'Heitetäänkö pois?',
+    delete: 'Poistetaanko lopullisesti?',
   },
 
   scan: {

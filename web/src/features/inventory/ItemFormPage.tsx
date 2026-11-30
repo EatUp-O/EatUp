@@ -11,6 +11,7 @@ import { findTypedIngredient } from '../../lib/ingredients'
 import { formExpiryDate, sentExpiryEstimated } from '../../lib/expiryEstimate'
 import { formExpiryKind, sameName, type KindPick } from '../../lib/expiryKind'
 import { KnifeAndForkIcon, TrashIcon, locationIcon, locationTone } from '../../icons'
+import { ConfirmButton } from './ConfirmButton'
 import { ScanBarcodeButton } from './ScanBarcodeButton'
 
 const locations: StorageLocation[] = ['Fridge', 'Freezer', 'Cupboard', 'Counter']
@@ -43,7 +44,6 @@ function ItemForm({ existing }: { existing?: Item }) {
   const [movedOnOpening, setMovedOnOpening] = useState<StorageLocation | null>(null)
   // An existing item's location was already chosen, so it isn't moved just for being opened.
   const [locationPicked, setLocationPicked] = useState(existing !== undefined)
-  const [usedAmount, setUsedAmount] = useState(1)
   const [scanned, setScanned] = useState(false)
   const nameMissing = scanned && !name.trim()
 
@@ -229,33 +229,55 @@ function ItemForm({ existing }: { existing?: Item }) {
       </form>
 
       {existing && (
-        <div className="card space-y-4 p-4">
-          <div>
-            <label className="label" htmlFor="used">{strings.form.useSome}</label>
-            <div className="flex gap-2">
-              <input id="used" className="input w-24" type="number" min="0" step="any" inputMode="decimal"
-                value={usedAmount} onChange={(e) => setUsedAmount(Number(e.target.value))} />
-              <span className="self-center text-muted">{unitLabel(existing.unit)}</span>
-              <button className="btn-secondary ml-auto"
-                disabled={consume.isPending || !Number.isFinite(usedAmount) || usedAmount <= 0}
-                onClick={() => consume.mutate({ outcome: 'Used', amount: usedAmount })}>
-                <KnifeAndForkIcon /> {strings.form.markUsed}
-              </button>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <button className="btn-secondary flex-1" disabled={consume.isPending} onClick={() => consume.mutate({ outcome: 'Used' })}>
-              <KnifeAndForkIcon /> {strings.form.markUsed}
-            </button>
-            <button className="btn-secondary flex-1" disabled={consume.isPending} onClick={() => consume.mutate({ outcome: 'Discarded' })}>
-              <TrashIcon /> {strings.form.markTossed}
-            </button>
-          </div>
-          <button className="btn-danger w-full" disabled={remove.isPending} onClick={() => remove.mutate()}>
-            {strings.form.delete}
-          </button>
-        </div>
+        <OutcomeCard item={existing} consuming={consume.isPending} deleting={remove.isPending}
+          onConsume={(outcome, amount) => consume.mutate({ outcome, amount })} onDelete={() => remove.mutate()} />
       )}
+    </div>
+  )
+}
+
+type OutcomeCardProps = {
+  item: Item
+  consuming: boolean
+  deleting: boolean
+  onConsume: (outcome: ConsumeOutcome, amount?: number) => void
+  onDelete: () => void
+}
+
+function OutcomeCard({ item, consuming, deleting, onConsume, onDelete }: OutcomeCardProps) {
+  const [usedAmount, setUsedAmount] = useState(1)
+  const unit = unitLabel(item.unit)
+  const amountValid = Number.isFinite(usedAmount) && usedAmount > 0
+
+  return (
+    <div className="card space-y-4 p-4">
+      <div>
+        <label className="label" htmlFor="used">{strings.form.useSome}</label>
+        <div className="flex gap-2">
+          <input id="used" className="input w-24" type="number" min="0" step="any" inputMode="decimal"
+            value={usedAmount} onChange={(e) => setUsedAmount(Number(e.target.value))} />
+          <span className="self-center text-muted">{unit}</span>
+          <ConfirmButton className="btn-secondary ml-auto" armedClassName="btn-confirm ml-auto"
+            confirmLabel={strings.confirm.eatenAmount(usedAmount, unit)} disabled={consuming || !amountValid}
+            onConfirm={() => onConsume('Used', usedAmount)}>
+            <KnifeAndForkIcon /> {strings.form.markAmountUsed}
+          </ConfirmButton>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <ConfirmButton className="btn-secondary flex-1" armedClassName="btn-confirm flex-1"
+          confirmLabel={strings.confirm.eatenAll} disabled={consuming} onConfirm={() => onConsume('Used')}>
+          <KnifeAndForkIcon /> {strings.form.markAllUsed}
+        </ConfirmButton>
+        <ConfirmButton className="btn-secondary flex-1" armedClassName="btn-confirm flex-1"
+          confirmLabel={strings.confirm.throwOut} disabled={consuming} onConfirm={() => onConsume('Discarded')}>
+          <TrashIcon /> {strings.form.markTossed}
+        </ConfirmButton>
+      </div>
+      <ConfirmButton className="btn-danger w-full" armedClassName="btn-confirm w-full"
+        confirmLabel={strings.confirm.delete} disabled={deleting} onConfirm={onDelete}>
+        {strings.form.delete}
+      </ConfirmButton>
     </div>
   )
 }

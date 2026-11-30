@@ -75,9 +75,18 @@ export const en = {
     delete: 'Delete',
     useSome: 'Used some of it?',
     amountUsed: 'Amount',
-    markUsed: 'Mark used',
+    markAmountUsed: 'Mark this much eaten',
+    markAllUsed: 'Mark all of it eaten',
     markTossed: 'Thrown away',
     units: { pcs: 'pcs', can: 'can' },
+  },
+
+  confirm: {
+    eaten: 'Eaten?',
+    eatenAmount: (amount: number, unit: string) => `${amount} ${unit} eaten?`,
+    eatenAll: 'All of it eaten?',
+    throwOut: 'Throw out?',
+    delete: 'Delete for good?',
   },
 
   scan: {
