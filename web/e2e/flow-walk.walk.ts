@@ -266,7 +266,9 @@ test('eating, throwing out and deleting ask first', async ({ page, isMobile }) =
   await test.step('the first tap on the bin asks "Throw out?"', async () => {
     await press(button(kitchenRow('Rice'), text.inventory.markTossed('Rice')))
     await expect(button(kitchenRow('Rice'), text.confirm.throwOut)).toBeVisible()
-    await screenshot(page, 'row-confirm-throw-out')
+    // What the user sees: a full-page capture would draw the fixed Add food button over this row.
+    await kitchenRow('Rice').evaluate((row) => row.scrollIntoView({ block: 'center' }))
+    await screenshot(page, 'row-confirm-throw-out', { fullPage: false })
   })
 
   await test.step('tapping elsewhere puts it back without recording', async () => {
