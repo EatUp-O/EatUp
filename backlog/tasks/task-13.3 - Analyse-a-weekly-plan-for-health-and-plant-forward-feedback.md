@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-30T14:31:00Z'
+updated_date: '2026-11-30T14:32:00Z'
 labels:
   - backend
   - domain
@@ -68,5 +68,5 @@ PR: https://github.com/EatUp-O/EatUp/pull/51. AC #4 evidence: MealPlanApiTests A
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Rule-based weekly health and plant-forward feedback (PLAN.md phase 7) as a pure domain function: WeeklyFeedbackRules.Analyse(meals, profile, catalog) returns structured feedback for no omega-3 source, low protein on 2+ days, fast food 3+ times and red or processed meat more than 3 times (swap the extra for legumes). Suggested foods respect the diet and allergies (legumes left out for soy, peanut and lupin). Fast food is a mark on the planned meal set by the user (product owner, PR #51), stored in a new PlannedMeals.FastFood column and optional in the meal-plan API; the recipes' always-false ultra-processed tag is gone. Texts in en, nb and fi (copywriter-checked) in the web dictionaries, keyed by the C# enum names for TASK-13.4 to show; thresholds and choices in docs/decisions.md. Verified by 23 WeeklyFeedbackTests, API and upgrade tests, a type-level contract test, typecheck, lint, npm test and e2e. Follow-ups for the product owner: tune thresholds; nb 'uka'/'uken' and 'meieriprodukter'/'melkeprodukter'. TASK-13.4 must show feedback without a 'Try …' line when no suggestion fits, and offer the fast-food mark.
+Rule-based weekly health and plant-forward feedback (PLAN.md phase 7) as a pure domain function: WeeklyFeedbackRules.Analyse(meals, profile, catalog) returns structured feedback for no omega-3 source, low protein on 2+ days, fast food 3+ times and red or processed meat more than 3 times (swap the extra for legumes). Suggested foods respect the diet and allergies (legumes left out for soy, peanut and lupin). Fast food is a mark on the planned meal set by the user (product owner, PR #51), stored in a new PlannedMeals.FastFood column and optional in the meal-plan API; the recipes' always-false ultra-processed tag is gone. Texts in en, nb and fi (copywriter-checked) in the web dictionaries, keyed by the C# enum names for TASK-13.4 to show; thresholds and choices in docs/decisions.md. Verified by 21 WeeklyFeedbackTests cases, API and upgrade tests, a type-level contract test, typecheck, lint, npm test and e2e. Follow-ups for the product owner: tune thresholds; nb 'uka'/'uken' and 'meieriprodukter'/'melkeprodukter'. TASK-13.4 must show feedback without a 'Try …' line when no suggestion fits, and offer the fast-food mark.
 <!-- SECTION:FINAL_SUMMARY:END -->
