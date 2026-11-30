@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-26T13:31:00Z'
-updated_date: '2026-11-30T11:11:00Z'
+updated_date: '2026-11-30T11:13:00Z'
 labels:
   - frontend
   - design
@@ -32,3 +32,15 @@ One tap on an inventory row's eaten or bin button records the food at once, and 
 - [ ] #5 The flow walk shows the confirm step at phone and desktop size
 - [ ] #6 The edit screen's two eaten buttons have distinct labels, one for all of it and one for the amount typed (product owner, 2026-11-26)
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Findings (local code + Qodo PR history): rows in InventoryPage (ItemRow) call consume.mutate on one tap of two icon buttons; the edit screen (ItemFormPage) has 'Mark used' (amount), 'Mark used' (all), 'Thrown away' and 'Delete', all acting on one tap. PR #35 (TASK-21) gave both eaten buttons the knife-and-fork icon and a walk step that expects two buttons named exactly 'Mark used'. No undo exists in the API, so the ticket's two-step button fits without API changes. There is no React component test setup; behaviour is proven in the flow walk (Playwright, phone + desktop).
+1. ConfirmButton (web/src/features/inventory/ConfirmButton.tsx): first tap shows the confirm label and records nothing; second tap acts; it disarms after 4 s, on a tap or click anywhere else (document pointerdown), on blur (keyboard focus moving away) and on Escape. type=button, keyboard Enter/Space work as clicks.
+2. Rows: eaten -> 'Eaten?', bin -> 'Throw out?'.
+3. Edit screen: the outcome card becomes its own component; 'Mark this much eaten' (confirm '<amount> <unit> eaten?'), 'Mark all of it eaten' ('All of it eaten?'), 'Thrown away' ('Throw out?'), 'Delete' ('Delete for good?'). Save stays one tap (it records an edit, not an outcome).
+4. Texts in en, nb, fi; nb and fi through the copywriter skills.
+5. Flow walk: new steps for the row confirm (phone + desktop screenshots), timeout, tap elsewhere, keyboard, and the edit screen confirms. Existing steps that tap these buttons once (eggs eaten, lone group, both eaten buttons) change only after the product owner agrees.
+6. Checks, Qodo local review.
+<!-- SECTION:PLAN:END -->
