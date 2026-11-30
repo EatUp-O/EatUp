@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-30T13:23:00Z'
+updated_date: '2026-11-30T13:34:00Z'
 labels:
   - backend
   - domain
@@ -27,9 +27,9 @@ Rule-based weekly feedback, no paid AI (PLAN.md phase 7): e.g. "no fish/omega-3 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A pure domain function turns a week of meals plus profile into a list of feedback items
-- [ ] #2 Unit tests cover each rule, an empty week, a vegan profile and an allergy profile
-- [ ] #3 Feedback texts exist in en, nb and fi
+- [x] #1 A pure domain function turns a week of meals plus profile into a list of feedback items
+- [x] #2 Unit tests cover each rule, an empty week, a vegan profile and an allergy profile
+- [x] #3 Feedback texts exist in en, nb and fi
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -42,3 +42,20 @@ Findings (local code + Qodo PR history): recipes carry NutritionTags (Protein, O
 4. Log the thresholds and the text placement in docs/decisions.md.
 5. Checks, Qodo local review. Flow walk skipped: nothing on screen changes until TASK-13.4.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented: backend/src/EatUp.Api/Domain/WeeklyFeedback.cs, WeeklyFeedbackRules.Analyse(meals, profile, catalog) returns WeeklyFeedback(Kind, Count, Swap, Suggestions) for four rules over recipe meals: NoOmega3, LowProteinDays (2+ days), FastFood (3+), RedMeat (more than 3, swap the extra). Suggestions drop foods the diet excludes (SuggestionEngine.IsSuitable) or that carry one of the user's allergens; legumes carry soy, peanut and lupin. Texts in web/src/i18n (weeklyFeedback group) keyed by the C# enum names, for TASK-13.4 to show. Thresholds and placement logged in docs/decisions.md.
+
+AC evidence:
+- #1: WeeklyFeedbackRules.Analyse is a pure static function (no EF/HTTP), WeeklyFeedbackTests.
+- #2: WeeklyFeedbackTests (19 pass): each rule with and without its threshold (A_week_without_omega3…, One_omega3_meal…, Two_days_whose_meals_all_lack_protein…, One_low_protein_day…, Fast_food_three_times… / twice…, Red_or_processed_meat_more_than_three_times… / three_times…), An_empty_week_gets_no_feedback, A_vegan_gets_only_plant_suggestions, A_vegetarian_is_not_told_to_eat_fish, Suggestions_leave_out_foods_with_the_users_allergens, A_legume_allergy_leaves_out_beans_and_lentils_but_keeps_the_feedback (soy, peanut, lupin), A_vegan_with_a_soy_allergy_still_hears_about_low_protein_days, free-text and retired-recipe cases.
+- #3: weeklyFeedback texts in en.ts, nb.ts and fi.ts (the Strings type enforces the same keys); Vitest 'list suggested foods with "or" in their own language' checks the joined list in all three; nb and fi checked by the copywriter skills.
+
+Copy: Norwegian copywriter changed LowProteinDays ('Lite protein på N av dagene'), RedMeat ('Bytt gjerne ut N av dem') and Legumes ('bønner og linser'); Finnish copywriter changed RedMeat ('Vaihtaisitko niistä N?'), tryFoods (no colon) and Legumes ('papuja ja linssejä'). Both flagged the English double 'or' and double 'Try', fixed in en.ts. Open for the product owner: 'uka'/'uken' and 'meieriprodukter'/'melkeprodukter' in nb; 'Fast food' vs the rule's ultra-processed meaning (ready meals) in all languages.
+
+Flow walk skipped: nothing on screen changes until TASK-13.4.
+Checks: npm run typecheck, lint, npm test (dotnet 325, Vitest 83), npm run e2e 13/13.
+Qodo local review: round 1 found 'Legume suggestions reach users allergic to soy, peanut or lupin' (Security, High): valid, fixed test-first after a planning agent checked the plan; round 2 resolved it with no new findings. No Low findings.
+<!-- SECTION:NOTES:END -->
