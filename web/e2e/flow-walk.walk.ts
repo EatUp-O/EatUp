@@ -70,6 +70,7 @@ test('the main loop: see the kitchen, add food, cook, eat it, see the month', as
   await test.step('marking the eggs eaten takes them off the list', async () => {
     await visible(page.getByRole('link', { name: text.nav.food })).click()
     await page.getByRole('button', { name: text.inventory.markUsed('Eggs') }).click()
+    await page.getByRole('button', { name: text.confirm.eaten, exact: true }).click()
     await expect(page.getByRole('button', { name: text.inventory.markUsed('Eggs') })).toHaveCount(0)
     await screenshot(page, 'eggs-eaten')
   })
@@ -219,6 +220,7 @@ test('the clean-up groups sit apart from the food to eat', async ({ page }) => {
 
   await test.step('a group alone on its row keeps the width of the others', async () => {
     await page.getByRole('button', { name: text.inventory.markTossed('Chicken') }).click()
+    await page.getByRole('button', { name: text.confirm.throwOut, exact: true }).click()
     await expect(throwAway).toHaveCount(0)
     expect(await width(checkThePackage), 'width of the lone group').toBeCloseTo(await width(eatNow), 0)
     await screenshot(page, 'lone-group')
@@ -229,10 +231,10 @@ test('the eaten buttons show a knife and fork', async ({ page }) => {
   await test.step('both eaten buttons on the edit screen, scrolled to as the user would', async () => {
     await page.goto('/')
     await row(group(page, text.urgency.Later), 'Rice').getByRole('link').click()
-    const eatenButtons = page.getByRole('button', { name: text.form.markUsed, exact: true })
-    await expect(eatenButtons).toHaveCount(2)
+    const eatenButtons = [text.form.markAmountUsed, text.form.markAllUsed].map((name) => page.getByRole('button', { name, exact: true }))
+    for (const button of eatenButtons) await expect(button).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    for (const button of await eatenButtons.all()) {
+    for (const button of eatenButtons) {
       await expect(button.locator('svg[data-icon="knife-and-fork"]')).toBeVisible()
       await expectNotCovered(button, visible(page.getByRole('navigation', { name: 'Main' })))
     }
@@ -240,6 +242,88 @@ test('the eaten buttons show a knife and fork', async ({ page }) => {
     await screenshot(page, 'eaten-buttons', { fullPage: false })
   })
 })
+
+test('eating, throwing out and deleting ask first', async ({ page, isMobile }) => {
+  // A tap on a phone, a mouse click on desktop.
+  const press = (target: Locator) => (isMobile ? target.tap() : target.click())
+  const kitchenRow = (name: string) => page.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) })
+  const button = (within: Locator, name: string) => within.getByRole('button', { name, exact: true })
+
+  await test.step('the first tap on eaten asks "Eaten?" and records nothing', async () => {
+    await page.goto('/')
+    const eatenBefore = await eatenThisMonth(page)
+    await press(button(kitchenRow('Bread'), text.inventory.markUsed('Bread')))
+    await expect(button(kitchenRow('Bread'), text.confirm.eaten)).toBeVisible()
+    expect(await eatenThisMonth(page), 'eaten after one tap').toBe(eatenBefore)
+    await screenshot(page, 'row-confirm-eaten')
+  })
+
+  await test.step('a second tap records it', async () => {
+    await press(button(kitchenRow('Bread'), text.confirm.eaten))
+    await expect(kitchenRow('Bread')).toHaveCount(0)
+  })
+
+  await test.step('the first tap on the bin asks "Throw out?"', async () => {
+    await press(button(kitchenRow('Rice'), text.inventory.markTossed('Rice')))
+    await expect(button(kitchenRow('Rice'), text.confirm.throwOut)).toBeVisible()
+    // What the user sees: a full-page capture would draw the fixed Add food button over this row.
+    await kitchenRow('Rice').evaluate((row) => row.scrollIntoView({ block: 'center' }))
+    await screenshot(page, 'row-confirm-throw-out', { fullPage: false })
+  })
+
+  await test.step('tapping elsewhere puts it back without recording', async () => {
+    await press(page.getByRole('heading', { name: text.inventory.heading }))
+    await expect(button(kitchenRow('Rice'), text.inventory.markTossed('Rice'))).toBeVisible()
+  })
+
+  await test.step('left alone, it goes back after a few seconds', async () => {
+    await press(button(kitchenRow('Rice'), text.inventory.markTossed('Rice')))
+    await expect(button(kitchenRow('Rice'), text.confirm.throwOut)).toBeVisible()
+    await expect(button(kitchenRow('Rice'), text.inventory.markTossed('Rice'))).toBeVisible({ timeout: 6000 })
+  })
+
+  await test.step('the keyboard asks the same way, and Escape cancels', async () => {
+    const eaten = kitchenRow('Rice').getByRole('button').first()
+    await eaten.focus()
+    await page.keyboard.press('Enter')
+    await expect(button(kitchenRow('Rice'), text.confirm.eaten)).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(button(kitchenRow('Rice'), text.inventory.markUsed('Rice'))).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Enter')
+    await expect(kitchenRow('Rice')).toHaveCount(0)
+  })
+
+  await test.step('every button on the edit screen that records or deletes asks first', async () => {
+    await press(kitchenRow('Yoghurt').getByRole('link'))
+    const card = outcomeCard(page)
+    const asks: [string, string][] = [
+      [text.form.markAmountUsed, text.confirm.eatenAmount(1, text.form.units.pcs)],
+      [text.form.markAllUsed, text.confirm.eatenAll],
+      [text.form.markTossed, text.confirm.throwOut],
+      [text.form.delete, text.confirm.delete],
+    ]
+    for (const [label, confirm] of asks) {
+      await press(button(card, label))
+      await expect(button(card, confirm)).toBeVisible()
+      // Only the button tapped last waits for its second tap.
+      await expect(card.locator('.btn-confirm')).toHaveCount(1)
+    }
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await screenshot(page, 'edit-confirm-delete', { fullPage: false })
+  })
+
+  await test.step('a second tap on delete removes the item', async () => {
+    await press(button(outcomeCard(page), text.confirm.delete))
+    await expect(page.getByRole('heading', { name: text.inventory.heading })).toBeVisible()
+    await expect(kitchenRow('Yoghurt')).toHaveCount(0)
+  })
+})
+
+// The edit screen's card of buttons that record what happened to the item.
+function outcomeCard(page: Page): Locator {
+  return page.locator('.card', { has: page.getByLabel(text.form.useSome) })
+}
 
 // Visible to Playwright isn't the same as visible to the user: a fixed bar can sit on top of a button.
 async function expectNotCovered(target: Locator, cover: Locator) {

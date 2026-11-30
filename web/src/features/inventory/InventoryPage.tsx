@@ -8,6 +8,7 @@ import { kitchenRows } from '../../lib/kitchenRows'
 import { nameMatches } from '../../lib/search'
 import { TonightCard } from '../suggestions/TonightCard'
 import { useSuggestions } from '../suggestions/useSuggestions'
+import { ConfirmButton } from './ConfirmButton'
 import { SearchField } from './InventorySearch'
 
 const locations: StorageLocation[] = ['Fridge', 'Freezer', 'Cupboard', 'Counter']
@@ -121,7 +122,8 @@ type UrgencyGroupProps = { urgency: Urgency; items: Item[]; onConsumeSettled: (e
 
 function UrgencyGroup({ urgency, items, onConsumeSettled }: UrgencyGroupProps) {
   return (
-    <section className="flex flex-col gap-2">
+    // min-w-0: on a narrow phone a long name or a confirm label shouldn't widen the group past the screen.
+    <section className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center gap-2.5">
         <h2 className="font-display text-[28px] leading-none font-normal lg:text-[32px]">{strings.urgency[urgency]}</h2>
         <span className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full border-2 border-ink px-1.5 text-[13px] font-bold ${urgencyTone[urgency]}`}>
@@ -158,8 +160,8 @@ function ItemRow({ item, onConsumeSettled }: ItemRowProps) {
     <li className="flex items-center gap-2 py-3 pr-2.5 pl-3.5">
       <Link to={`/items/${item.id}`} className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-[17px] font-bold">{item.name}</span>
-          <span className={`-rotate-2 rounded-[3px] border-[1.5px] border-ink px-2 py-0.5 text-xs font-bold whitespace-nowrap ${urgencyTone[item.urgency]}`}>
+          <span className="text-[17px] font-bold break-words">{item.name}</span>
+          <span className={`-rotate-2 rounded-[3px] border-[1.5px] border-ink px-2 py-0.5 text-xs font-bold ${urgencyTone[item.urgency]}`}>
             {expiryLabel(item)}
           </span>
         </span>
@@ -173,17 +175,20 @@ function ItemRow({ item, onConsumeSettled }: ItemRowProps) {
         {item.expiryEstimated && <span className="text-[13px] text-muted">{strings.inventory.estimated}</span>}
         <AdviceLine advice={item.advice} />
       </Link>
-      <button className="icon-btn bg-later" aria-label={strings.inventory.markUsed(item.name)}
-        disabled={consume.isPending} onClick={() => consume.mutate('Used')}>
+      <ConfirmButton className="icon-btn bg-later" armedClassName={armedRowButton} label={strings.inventory.markUsed(item.name)}
+        confirmLabel={strings.confirm.eaten} disabled={consume.isPending} onConfirm={() => consume.mutate('Used')}>
         <KnifeAndForkIcon size={22} />
-      </button>
-      <button className="icon-btn" aria-label={strings.inventory.markTossed(item.name)}
-        disabled={consume.isPending} onClick={() => consume.mutate('Discarded')}>
+      </ConfirmButton>
+      <ConfirmButton className="icon-btn" armedClassName={armedRowButton} label={strings.inventory.markTossed(item.name)}
+        confirmLabel={strings.confirm.throwOut} disabled={consume.isPending} onConfirm={() => consume.mutate('Discarded')}>
         <TrashIcon />
-      </button>
+      </ConfirmButton>
     </li>
   )
 }
+
+// Capped, so a long translation wraps onto two lines instead of squeezing out the food's name.
+const armedRowButton = 'btn-confirm max-w-32 flex-none'
 
 function expiryLabel(item: Item) {
   return item.advice === 'LookSmellTaste' ? strings.pastBestBefore(item.daysLeft) : strings.daysLeft(item.daysLeft)

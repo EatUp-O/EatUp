@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { en as text } from '../src/i18n/en'
+import { fi } from '../src/i18n/fi'
 import { addDays, localIsoDate } from '../src/lib/dates'
 import { addItem, removeAllItems } from './kitchen'
 
@@ -24,6 +25,7 @@ test('eggs about to expire are flagged, suggested for cooking and marked used', 
 
   await page.getByRole('link', { name: text.nav.food }).first().click()
   await page.getByRole('button', { name: text.inventory.markUsed('Eggs') }).click()
+  await page.getByRole('button', { name: text.confirm.eaten, exact: true }).click()
   await expect(page.getByText('Eggs', { exact: true })).toHaveCount(0)
 })
 
@@ -204,6 +206,7 @@ test('using an item another tab already used explains why it disappeared', async
   const otherTab = await request.post(`/api/items/${id}/consume`, { data: { outcome: 'Used' }, headers: { 'X-EatUp': '1' } })
   expect(otherTab.ok()).toBe(true)
   await markUsed.click()
+  await page.getByRole('button', { name: text.confirm.eaten, exact: true }).click()
 
   await expect(page.getByRole('alert')).toHaveText(text.errors.byStatus[409]!)
   await expect(markUsed).toHaveCount(0)
@@ -227,3 +230,53 @@ test('a save that fails offline keeps the edits in the form', async ({ page, req
   await expect(page.getByRole('button', { name: text.inventory.markUsed('Oat milk') })).toBeVisible()
 })
 
+test.describe('confirm labels on a small phone in Finnish', () => {
+  test.use({ viewport: { width: 320, height: 640 }, locale: 'fi-FI' })
+
+  // The profile's language wins over the browser's once the app syncs it.
+  test.beforeEach(async ({ request }) => {
+    await request.patch('/api/profile', { data: { language: 'Finnish' }, headers: { 'X-EatUp': '1' } })
+  })
+  test.afterEach(async ({ request }) => {
+    await request.patch('/api/profile', { data: { language: 'English' }, headers: { 'X-EatUp': '1' } })
+  })
+
+  test('stay inside their card', async ({ page, request }) => {
+    const id = await addItem(request, 'Maito')
+    await page.goto(`/items/${id}`)
+    const card = page.locator('.card', { has: page.getByLabel(fi.form.useSome) })
+    for (const label of [fi.form.markAmountUsed, fi.form.markAllUsed, fi.form.markTossed, fi.form.delete]) {
+      await card.getByRole('button', { name: label, exact: true }).click()
+      await expectInside(card.locator('.btn-confirm'), card)
+    }
+
+    await page.goto('/')
+    const row = page.getByRole('listitem').filter({ has: page.getByText('Maito', { exact: true }) })
+    const eaten = row.getByRole('button').first()
+    for (const label of [fi.inventory.markUsed('Maito'), fi.inventory.markTossed('Maito')]) {
+      await row.getByRole('button', { name: label, exact: true }).click()
+      await expectInside(row.locator('.btn-confirm'), page.locator('body'))
+      // The user still sees which food they are confirming.
+      for (const text of [row.getByText('Maito', { exact: true }), row.getByText(fi.daysLeft(10), { exact: true })]) {
+        await expectLeftOf(text, eaten)
+      }
+    }
+  })
+})
+
+async function expectInside(inner: Locator, outer: Locator) {
+  const [a, b] = await boxes(inner, outer)
+  expect(a.x, 'left edge inside').toBeGreaterThanOrEqual(b.x)
+  expect(a.x + a.width, 'right edge inside').toBeLessThanOrEqual(b.x + b.width)
+}
+
+async function expectLeftOf(left: Locator, right: Locator) {
+  const [a, b] = await boxes(left, right)
+  expect(a.x + a.width, 'clear of the buttons').toBeLessThanOrEqual(b.x)
+}
+
+async function boxes(a: Locator, b: Locator) {
+  const [boxA, boxB] = [await a.boundingBox(), await b.boundingBox()]
+  if (!boxA || !boxB) throw new Error('Both elements must be on screen')
+  return [boxA, boxB]
+}

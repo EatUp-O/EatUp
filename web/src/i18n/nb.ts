@@ -74,9 +74,18 @@ export const nb: Strings = {
     delete: 'Slett',
     useSome: 'Brukt litt av den?',
     amountUsed: 'Mengde',
-    markUsed: 'Merk som brukt',
+    markAmountUsed: 'Merk mengden som spist',
+    markAllUsed: 'Merk alt som spist',
     markTossed: 'Kastet',
     units: { pcs: 'stk', can: 'boks' },
+  },
+
+  confirm: {
+    eaten: 'Spist?',
+    eatenAmount: (amount: number, unit: string) => `${amount} ${unit} spist?`,
+    eatenAll: 'Alt spist?',
+    throwOut: 'Kaste?',
+    delete: 'Slette for godt?',
   },
 
   scan: {
