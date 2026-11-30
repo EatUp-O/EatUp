@@ -1,11 +1,11 @@
 ---
 id: TASK-22
 title: Confirm eating, throwing out and deleting with a second tap
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-26T13:31:00Z'
-updated_date: '2026-11-30T12:37:00Z'
+updated_date: '2026-11-30T13:11:00Z'
 labels:
   - frontend
   - design
@@ -64,4 +64,12 @@ Copy: Norwegian copywriter changed form.markAmountUsed to 'Merk mengden som spis
 
 Checks: npm run typecheck, npm run lint, npm test (dotnet 306, Vitest 82) pass.
 Qodo local review (standard effort, complete): no findings.
+
+PR: https://github.com/EatUp-O/EatUp/pull/50. Qodo PR review round 1: two Medium bugs, both fixed in Agent round 1 and marked implemented by Qodo's review of the new head: the e2e smoke tests tapped once (now confirm with the second tap), and confirm labels overflowed on narrow phones (edit-screen confirms wrap; row confirms are capped at 128 px and wrap; the expiry pill and long names wrap; groups can't widen past the screen). New e2e test 'confirm labels on a small phone in Finnish' (320 px). Arnica: no findings. Checks: typecheck, lint, npm test, npm run e2e 13/13, npm run walk 18/18, CI passed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Eating, throwing out and deleting now ask before they act. The first tap on a row's eaten or bin button, or on an edit-screen button that records or deletes the item, turns it into a labelled confirm ('Eaten?', 'Throw out?', '1 pcs eaten?', 'All of it eaten?', 'Delete for good?'); only a second tap acts. An unconfirmed button goes back after 4 seconds, on a tap elsewhere, when keyboard focus moves away or on Escape. The edit screen's two eaten buttons are now 'Mark this much eaten' and 'Mark all of it eaten'. One shared ConfirmButton, texts in en/nb/fi (copywriter-checked), and confirm labels wrap so they stay on screen down to 320 px in Finnish. Verified by the flow walk (phone taps, desktop clicks, keyboard; 18/18), e2e (13/13, incl. a 320 px Finnish layout test), typecheck, lint and npm test. Follow-ups for the product owner: amounts aren't locale-formatted (0.5 vs 0,5), units have no plural forms, and Finnish 'Käytitkö osan?' says 'used' while the buttons say 'eaten'.
+<!-- SECTION:FINAL_SUMMARY:END -->
