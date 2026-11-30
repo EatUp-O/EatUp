@@ -1,11 +1,11 @@
 ---
 id: TASK-24
 title: Show the shelf-life hint only when a date was actually suggested
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-26T16:13:00Z'
-updated_date: '2026-11-30T10:43:00Z'
+updated_date: '2026-11-30T10:51:00Z'
 labels:
   - frontend
 milestone: m-1
@@ -60,4 +60,12 @@ Flow walk (Walking: the add form's expiry date and hint change): npm run walk 16
 | other steps | OK | OK | main loop unchanged |
 
 Qodo local review: round 1 (full, complete) found 'Same-name scan leaves the date blank' (Bug/Correctness, Medium): valid, fixed by deriving the date (formExpiryDate) instead of syncing it with an effect; unit-tested, since the walk can't scan. Round 2 (complete): resolved, no new findings. No Low findings.
+
+PR: https://github.com/EatUp-O/EatUp/pull/49. Qodo PR review of the head: completed, 0 findings. Arnica: no findings. CI passed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The add form's shelf-life hint now shows only next to a date it actually suggested (or a stored estimate). The form keeps only the user's own date and derives the shown one via formExpiryDate/suggestedExpiryDate (web/src/lib/expiryEstimate.ts): a food with no shelf life for the chosen place (Pasta in the Fridge) leaves the date empty with no hint, a suggestion follows changes of food and place, and a barcode scan gets it back even for the same name. The hint shares the expiryEstimated condition with 'Matches the package'. Behaviour change: an unknown typed name now leaves the date empty for the backend's own estimate instead of keeping an earlier suggestion. Verified by Vitest (suggestedExpiryDate, formExpiryDate), a new flow-walk test (16/16 phone + desktop), typecheck, lint and npm test. Qodo local review: one Medium bug (same-name scan left the date blank) fixed; PR review clean; Arnica no findings.
+<!-- SECTION:FINAL_SUMMARY:END -->
