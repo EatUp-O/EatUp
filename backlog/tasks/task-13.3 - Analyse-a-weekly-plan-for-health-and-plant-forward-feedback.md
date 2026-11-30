@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-30T14:02:00Z'
+updated_date: '2026-11-30T14:07:00Z'
 labels:
   - backend
   - domain
@@ -30,6 +30,7 @@ Rule-based weekly feedback, no paid AI (PLAN.md phase 7): e.g. "no fish/omega-3 
 - [x] #1 A pure domain function turns a week of meals plus profile into a list of feedback items
 - [x] #2 Unit tests cover each rule, an empty week, a vegan profile and an allergy profile
 - [x] #3 Feedback texts exist in en, nb and fi
+- [ ] #4 A planned meal can be marked as fast food, stored and returned by the meal-plan API, and the fast-food rule counts those meals (product owner, PR #51)
 <!-- AC:END -->
 
 ## Implementation Plan
