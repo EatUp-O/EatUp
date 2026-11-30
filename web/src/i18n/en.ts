@@ -89,6 +89,26 @@ export const en = {
     delete: 'Delete for good?',
   },
 
+  // Keyed by the API's WeeklyFeedbackKind and FoodSuggestion; the planner (TASK-13.4) shows them.
+  weeklyFeedback: {
+    kind: {
+      NoOmega3: () => 'No omega-3 source this week.',
+      LowProteinDays: (days: number) => `Low on protein on ${days} days.`,
+      FastFood: (meals: number) => `Fast food ${meals} times this week.`,
+      RedMeat: (meals: number, swap: number) => `Red or processed meat ${meals} times this week. How about swapping ${swap} of them?`,
+    },
+    tryFoods: (foods: string[]) => `Try ${new Intl.ListFormat(locale, { type: 'disjunction' }).format(foods)}.`,
+    foods: {
+      OilyFish: 'oily fish',
+      Walnuts: 'walnuts',
+      Flaxseed: 'flaxseed',
+      ChiaSeeds: 'chia seeds',
+      Legumes: 'beans and lentils',
+      Eggs: 'eggs',
+      Dairy: 'dairy',
+    },
+  },
+
   scan: {
     button: 'Scan barcode',
     reading: 'Reading barcode…',

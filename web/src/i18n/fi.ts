@@ -91,6 +91,25 @@ export const fi: Strings = {
     delete: 'Poistetaanko lopullisesti?',
   },
 
+  weeklyFeedback: {
+    kind: {
+      NoOmega3: () => 'Tällä viikolla ei ole omega-3-lähdettä.',
+      LowProteinDays: (days: number) => `Vähän proteiinia ${days} päivänä.`,
+      FastFood: (meals: number) => `Pikaruokaa ${meals} kertaa tällä viikolla.`,
+      RedMeat: (meals: number, swap: number) => `Punaista lihaa tai lihavalmisteita ${meals} kertaa tällä viikolla. Vaihtaisitko niistä ${swap}?`,
+    },
+    tryFoods: (foods: string[]) => `Kokeile ${new Intl.ListFormat(locale, { type: 'disjunction' }).format(foods)}.`,
+    foods: {
+      OilyFish: 'rasvaista kalaa',
+      Walnuts: 'saksanpähkinöitä',
+      Flaxseed: 'pellavansiemeniä',
+      ChiaSeeds: 'chiansiemeniä',
+      Legumes: 'papuja ja linssejä',
+      Eggs: 'kananmunia',
+      Dairy: 'maitotuotteita',
+    },
+  },
+
   scan: {
     button: 'Skannaa viivakoodi',
     reading: 'Luetaan viivakoodia…',
