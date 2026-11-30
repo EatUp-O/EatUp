@@ -1,11 +1,11 @@
 ---
 id: TASK-13.3
 title: Analyse a weekly plan for health and plant-forward feedback
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-30T14:07:00Z'
+updated_date: '2026-11-30T14:31:00Z'
 labels:
   - backend
   - domain
@@ -30,7 +30,7 @@ Rule-based weekly feedback, no paid AI (PLAN.md phase 7): e.g. "no fish/omega-3 
 - [x] #1 A pure domain function turns a week of meals plus profile into a list of feedback items
 - [x] #2 Unit tests cover each rule, an empty week, a vegan profile and an allergy profile
 - [x] #3 Feedback texts exist in en, nb and fi
-- [ ] #4 A planned meal can be marked as fast food, stored and returned by the meal-plan API, and the fast-food rule counts those meals (product owner, PR #51)
+- [x] #4 A planned meal can be marked as fast food, stored and returned by the meal-plan API, and the fast-food rule counts those meals (product owner, PR #51)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -61,4 +61,12 @@ Checks: npm run typecheck, lint, npm test (dotnet 325, Vitest 83), npm run e2e 1
 Qodo local review: round 1 found 'Legume suggestions reach users allergic to soy, peanut or lupin' (Security, High): valid, fixed test-first after a planning agent checked the plan; round 2 resolved it with no new findings. No Low findings.
 
 Blocked on PR #51 (Qodo PR review, 2 Medium, both valid): the fast-food rule can never fire (every catalogue recipe has UltraProcessed false, free text isn't judged), and its text says 'Fast food' although the tag covers ready meals too. Asked the product owner to choose: drop the rule for now, match fast-food words in free text, keep it for TASK-13.4 (accepted risk), or add ready-meal recipes. The wording follows the answer.
+
+PR: https://github.com/EatUp-O/EatUp/pull/51. AC #4 evidence: MealPlanApiTests A_meal_remembers_whether_it_is_fast_food and A_meal_sent_without_the_fast_food_mark_is_not_fast_food; DatabaseSetupTests Upgrading_keeps_planned_meals_and_counts_none_as_fast_food; WeeklyFeedbackTests Meals_marked_as_fast_food_three_times_are_flagged, A_week_of_fast_food_free_text_gets_only_the_fast_food_feedback, A_recipe_meal_marked_as_fast_food_counts_too; Vitest 'API contract › lets a planned meal leave out the fast-food mark'. Qodo PR review: round 1 fixed 'Fast-food feedback can never fire' and 'Ready meals are mislabeled as fast food' (Medium, by the product owner's fast-food mark: PlannedMeals.FastFood column via migration AddPlannedMealFastFood, optional fastFood in the meal-plan API, the ultra-processed recipe tag removed); round 2 fixed 'Planner clients must set an optional flag' (Medium: PlannedMealInput.FastFood is bool? = null like ItemInput.ExpiryEstimated). Qodo marked all three implemented on the head; Arnica: no findings. Checks: typecheck, lint, npm test (dotnet 330, Vitest 84), e2e 13/13, CI passed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Rule-based weekly health and plant-forward feedback (PLAN.md phase 7) as a pure domain function: WeeklyFeedbackRules.Analyse(meals, profile, catalog) returns structured feedback for no omega-3 source, low protein on 2+ days, fast food 3+ times and red or processed meat more than 3 times (swap the extra for legumes). Suggested foods respect the diet and allergies (legumes left out for soy, peanut and lupin). Fast food is a mark on the planned meal set by the user (product owner, PR #51), stored in a new PlannedMeals.FastFood column and optional in the meal-plan API; the recipes' always-false ultra-processed tag is gone. Texts in en, nb and fi (copywriter-checked) in the web dictionaries, keyed by the C# enum names for TASK-13.4 to show; thresholds and choices in docs/decisions.md. Verified by 23 WeeklyFeedbackTests, API and upgrade tests, a type-level contract test, typecheck, lint, npm test and e2e. Follow-ups for the product owner: tune thresholds; nb 'uka'/'uken' and 'meieriprodukter'/'melkeprodukter'. TASK-13.4 must show feedback without a 'Try …' line when no suggestion fits, and offer the fast-food mark.
+<!-- SECTION:FINAL_SUMMARY:END -->
