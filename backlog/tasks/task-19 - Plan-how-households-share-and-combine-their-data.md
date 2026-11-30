@@ -4,10 +4,10 @@ title: Plan how households share and combine their data
 status: To Do
 assignee: []
 created_date: '2026-11-24T12:47:00Z'
-updated_date: '2026-11-29T17:47:00Z'
+updated_date: '2026-11-30T09:20:00Z'
 labels:
-  - needs-decision
   - planning
+  - ready-for-agent
 dependencies: []
 priority: medium
 type: docs
@@ -18,6 +18,8 @@ ordinal: 19000
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 The product owner wants EatUp content shared per household, used by several people (2026-11-24). Today there is one implicit local user; TASK-16 scopes data per user and TASK-17 adds households afterwards, so building accounts first would scope everything to the wrong owner. People who already use EatUp separately will also move in together, so two households (or a person and a household) need to combine without losing or doubling food, history or plans. Decide the model before TASK-16 starts.
+
+Product owner decision (2026-11-30): an agent drafts the plan as a docs PR, and the product owner settles the open points in that PR's review.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
