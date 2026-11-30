@@ -200,6 +200,24 @@ public sealed class DatabaseSetupTests : IDisposable
     }
 
     [Fact]
+    public async Task Upgrading_keeps_planned_meals_and_counts_none_as_fast_food()
+    {
+        await using (var db = OpenDb())
+        {
+            await db.GetService<IMigrator>().MigrateAsync("20261126161710_AddExpiryEstimated");
+            await db.Database.ExecuteSqlRawAsync("INSERT INTO MealPlans (WeekStart) VALUES ('2026-11-23')");
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO PlannedMeals (MealPlanId, Date, Slot, RecipeKey, FreeText) VALUES (1, '2026-11-25', 'Dinner', NULL, 'Pizza')");
+        }
+
+        await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
+
+        await using var reopened = OpenDb();
+        var meal = await reopened.PlannedMeals.SingleAsync();
+        Assert.Equal((new DateOnly(2026, 11, 25), MealSlot.Dinner, "Pizza", false), (meal.Date, meal.Slot, meal.FreeText, meal.FastFood));
+    }
+
+    [Fact]
     public async Task Rolling_back_clears_only_item_ids_whose_item_is_gone()
     {
         int keptId, deletedId;

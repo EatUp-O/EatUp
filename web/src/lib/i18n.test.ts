@@ -51,6 +51,13 @@ describe('translations', () => {
     expect(nb.inventory.today(date)).toContain('november')
     expect(fi.inventory.today(date)).toContain('marraskuuta')
   })
+
+  it('list suggested foods with "or" in their own language', () => {
+    const omega3 = (t: typeof en) => t.weeklyFeedback.tryFoods([t.weeklyFeedback.foods.Walnuts, t.weeklyFeedback.foods.Flaxseed, t.weeklyFeedback.foods.ChiaSeeds])
+    expect(omega3(en)).toBe('Try walnuts, flaxseed or chia seeds.')
+    expect(omega3(nb)).toBe('Prøv valnøtter, linfrø eller chiafrø.')
+    expect(omega3(fi)).toBe('Kokeile saksanpähkinöitä, pellavansiemeniä tai chiansiemeniä.')
+  })
 })
 
 describe('profileChanges', () => {

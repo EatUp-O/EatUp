@@ -2,6 +2,15 @@
 
 Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). Newest first.
 
+## 2026-11-30 · Weekly health feedback rules (TASK-13.3)
+
+- **Only recipe meals are judged for nutrition.** Free text and recipes that have left the catalogue have no nutrition tags, so they never trigger the omega-3, protein or red-meat feedback, and a day with a free-text meal never counts as low on protein.
+- **Fast food is a mark on the planned meal, set by the user** (`fastFood` in the meal-plan API, a `FastFood` column on `PlannedMeals`, false for meals planned before), e.g. on a free-text takeaway (product owner, PR #51). It replaces the recipes' ultra-processed tag from 2026-11-19: every catalogue recipe is home-cooked, so that tag was always false and the rule could never fire.
+- **Thresholds** (constants in `WeeklyFeedbackRules`, for the product owner to tune): no omega-3 recipe in a week that has recipes; low protein on 2 or more days, where a day counts when every meal on it is a recipe without a protein source; meals marked as fast food 3 or more times; red or processed meat more than 3 times, with the meals over 3 suggested as swaps, for legumes where the profile allows. PLAN.md's examples ("fast food 4×", "red meat 5×, try swapping two") fall inside these.
+- **Suggestions respect the profile**: oily fish, walnuts, flaxseed and chia for omega-3; legumes, eggs and dairy for protein; legumes for red meat. A food the diet excludes or that carries one of the user's allergens is left out (walnuts are tree nuts, fish is fish, eggs are eggs, dairy is milk). Legumes are left out for a soy, peanut or lupin allergy: beans can be soy, and peanut and lupin are legumes that cross-react.
+- **The feedback stays when no suggestion fits** (e.g. red meat for someone allergic to soy, or low protein for a vegan allergic to soy): it comes with an empty suggestion list, as fast food always does. The planner (TASK-13.4) shows no "Try …" line then.
+- **The texts live in the web dictionaries**, as AGENTS.md puts UI text there: the API will return the feedback kind, the counts and the suggested foods, and the planner (TASK-13.4) words them in the user's language. Until that task generates the API types, the dictionary keys mirror the C# enum names by hand.
+
 ## 2026-11-29 · A demo deploy (TASK-31)
 
 - **Deviation from PLAN.md ("no hosting", "no new infrastructure")**: a demo of this hobby project, with test data only, on Render's free plan (no card), with the Dockerfile it needs; it gives the Qodo hackathon's Day 20 synthetic monitoring check a running deployment. PLAN.md § 0, § 8 and § 9 now name it as the one exception. Section 0 already allows a free host that wipes data; the app still runs fully locally, and nothing local needs Docker.

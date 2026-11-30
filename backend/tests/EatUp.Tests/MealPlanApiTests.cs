@@ -48,6 +48,30 @@ public class MealPlanApiTests : IClassFixture<ApiTests.Factory>
     }
 
     [Fact]
+    public async Task A_meal_remembers_whether_it_is_fast_food()
+    {
+        var week = new DateOnly(2027, 3, 1);
+        var takeaway = await AddAsync(week, new PlannedMealInput(week, MealSlot.Dinner, null, "Takeaway pizza", FastFood: true));
+        Assert.True(takeaway.FastFood);
+
+        var changed = await _client.PutAsJsonAsync($"/api/meal-plans/{week:yyyy-MM-dd}/meals/{takeaway.Id}",
+            new PlannedMealInput(week, MealSlot.Dinner, null, "Homemade pizza"), Json);
+
+        Assert.False((await changed.Content.ReadFromJsonAsync<PlannedMealDto>(Json))!.FastFood);
+        Assert.False(Assert.Single((await GetWeekAsync(week)).Meals).FastFood);
+    }
+
+    [Fact]
+    public async Task A_meal_sent_without_the_fast_food_mark_is_not_fast_food()
+    {
+        var week = new DateOnly(2027, 3, 8);
+        var created = await _client.PostAsJsonAsync($"/api/meal-plans/{week:yyyy-MM-dd}/meals",
+            new { date = week, slot = "Lunch", freeText = "Soup" }, Json);
+
+        Assert.False((await created.Content.ReadFromJsonAsync<PlannedMealDto>(Json))!.FastFood);
+    }
+
+    [Fact]
     public async Task A_new_meal_can_be_read_from_its_location()
     {
         var created = await _client.PostAsJsonAsync($"/api/meal-plans/{Monday:yyyy-MM-dd}/meals",

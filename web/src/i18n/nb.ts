@@ -88,6 +88,25 @@ export const nb: Strings = {
     delete: 'Slette for godt?',
   },
 
+  weeklyFeedback: {
+    kind: {
+      NoOmega3: () => 'Ingen omega-3-kilde denne uka.',
+      LowProteinDays: (days: number) => `Lite protein på ${days} av dagene.`,
+      FastFood: (meals: number) => `Hurtigmat ${meals} ganger denne uka.`,
+      RedMeat: (meals: number, swap: number) => `Rødt eller bearbeidet kjøtt ${meals} ganger denne uka. Bytt gjerne ut ${swap} av dem.`,
+    },
+    tryFoods: (foods: string[]) => `Prøv ${new Intl.ListFormat(locale, { type: 'disjunction' }).format(foods)}.`,
+    foods: {
+      OilyFish: 'fet fisk',
+      Walnuts: 'valnøtter',
+      Flaxseed: 'linfrø',
+      ChiaSeeds: 'chiafrø',
+      Legumes: 'bønner og linser',
+      Eggs: 'egg',
+      Dairy: 'meieriprodukter',
+    },
+  },
+
   scan: {
     button: 'Skann strekkode',
     reading: 'Leser strekkoden…',

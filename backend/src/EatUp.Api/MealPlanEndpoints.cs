@@ -6,17 +6,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EatUp.Api;
 
-/// <summary>Date and slot are required: left out, they would quietly become 0001-01-01 and breakfast.</summary>
+/// <summary>
+/// Date and slot are required: left out, they would quietly become 0001-01-01 and breakfast. FastFood is nullable only so
+/// the generated client type marks it optional; left out, the meal isn't fast food.
+/// </summary>
 public record PlannedMealInput(
     [property: JsonRequired] DateOnly Date,
     [property: JsonRequired] MealSlot Slot,
     string? RecipeKey = null,
-    string? FreeText = null)
+    string? FreeText = null,
+    bool? FastFood = null)
 {
-    public MealChoice ToChoice() => new(Date, Slot, RecipeKey, FreeText);
+    public MealChoice ToChoice() => new(Date, Slot, RecipeKey, FreeText, FastFood ?? false);
 }
 
-public record PlannedMealDto(int Id, DateOnly Date, MealSlot Slot, string? RecipeKey, string? RecipeTitle, string? FreeText);
+public record PlannedMealDto(int Id, DateOnly Date, MealSlot Slot, string? RecipeKey, string? RecipeTitle, string? FreeText, bool FastFood);
 
 public record MealPlanDto(DateOnly WeekStart, IReadOnlyList<PlannedMealDto> Meals);
 
@@ -108,12 +112,13 @@ public static class MealPlanEndpoints
         meal.Slot = choice.Slot;
         meal.RecipeKey = choice.RecipeKey;
         meal.FreeText = choice.FreeText;
+        meal.FastFood = choice.FastFood;
         return meal;
     }
 
     private static PlannedMealDto ToDto(PlannedMeal meal, Catalog catalog, Language language)
     {
         var title = catalog.FindRecipe(meal.RecipeKey) is { } recipe ? catalog.TextOf(recipe, language).Title : null;
-        return new PlannedMealDto(meal.Id, meal.Date, meal.Slot, meal.RecipeKey, title, meal.FreeText);
+        return new PlannedMealDto(meal.Id, meal.Date, meal.Slot, meal.RecipeKey, title, meal.FreeText, meal.FastFood);
     }
 }

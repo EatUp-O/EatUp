@@ -22,15 +22,14 @@ public record RecipeIngredient(string Key, bool Optional = false);
 
 /// <summary>
 /// Per-serving facts for the weekly health feedback. VegetablePortions counts about 100 g of the vegetables, fruit or
-/// berries the recipe lists, optional ones included, but not potatoes (as in "5 a day"); UltraProcessed marks fast food
-/// or dishes made mostly of ultra-processed food.
+/// berries the recipe lists, optional ones included, but not potatoes (as in "5 a day"). Fast food is a mark on the planned
+/// meal, not a recipe fact: the catalogue's recipes are all home-cooked.
 /// </summary>
 // JsonRequired: a forgotten field would otherwise load as None, false or 0 and skew the feedback unnoticed.
 public record NutritionTags(
     [property: JsonRequired] ProteinSource Protein,
     [property: JsonRequired] bool Omega3,
-    [property: JsonRequired] int VegetablePortions,
-    [property: JsonRequired] bool UltraProcessed);
+    [property: JsonRequired] int VegetablePortions);
 
 public record Recipe(
     string Key,

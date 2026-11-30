@@ -85,4 +85,6 @@ public class PlannedMeal
     public MealSlot Slot { get; set; }
     public string? RecipeKey { get; set; }
     public string? FreeText { get; set; }
+    /// <summary>The user marked the meal as fast food, such as a takeaway or a ready meal.</summary>
+    public bool FastFood { get; set; }
 }

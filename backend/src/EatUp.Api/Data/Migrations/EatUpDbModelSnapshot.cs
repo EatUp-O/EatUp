@@ -138,6 +138,9 @@ namespace EatUp.Api.Data.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("FastFood")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("FreeText")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");

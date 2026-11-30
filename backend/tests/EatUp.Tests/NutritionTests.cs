@@ -36,7 +36,7 @@ public class NutritionTests
     [Fact]
     public void Nutrition_tags_missing_a_field_are_rejected()
     {
-        var path = WriteCatalog("""{ "protein": "Egg", "omega3": false, "ultraProcessed": false }""");
+        var path = WriteCatalog("""{ "protein": "Egg", "omega3": false }""");
 
         var error = Assert.Throws<JsonException>(() => Catalog.Load(path));
         Assert.Contains("vegetablePortions", error.Message);
