@@ -1,11 +1,11 @@
 ---
 id: TASK-13.1
 title: Tag recipes with nutrition facts
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-11-19T15:02:00Z'
+updated_date: '2026-11-30T09:20:00Z'
 labels:
   - backend
   - domain
@@ -47,3 +47,9 @@ The weekly health analysis needs to know per recipe: protein source, whether it 
 - Mutation check: tagging bolognese as Dairy and salmon as non-omega-3 failed exactly those two cases.
 - dotnet test 191 passed; Vitest 36 passed; typecheck passes. No API/DTO change, so no gen:api.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every seed recipe carries nutrition tags (main protein, omega-3, vegetable portions, ultra-processed), read into the domain with no EF or HTTP; a recipe missing a tag fails to load. Merged in PR #19 (2026-11-19) with NutritionTests as evidence; its status was left In Progress then and is closed now at the product owner's request (2026-11-30).
+<!-- SECTION:FINAL_SUMMARY:END -->
