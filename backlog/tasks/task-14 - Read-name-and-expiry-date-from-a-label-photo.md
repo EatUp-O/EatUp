@@ -4,9 +4,10 @@ title: Read name and expiry date from a label photo
 status: To Do
 assignee: []
 created_date: '2026-11-05T13:02:00Z'
+updated_date: '2026-11-30T09:20:00Z'
 labels:
   - frontend
-  - needs-decision
+  - ready-for-agent
 milestone: m-4
 dependencies: []
 priority: low
@@ -18,6 +19,8 @@ ordinal: 14000
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Typing expiry dates is the slowest part of adding food (PLAN.md phase 6). The obvious AI option (Claude vision) costs money, so the product owner must choose before work starts: free local Tesseract.js OCR in the browser plus a date parser, or a paid option behind an `ILabelReader` interface. Rule 5 of AGENTS.md applies.
+
+Product owner decision (2026-11-30): free Tesseract.js OCR in the browser, with the en, nb and fi language data served by the app itself, not fetched from a CDN; no paid option.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
