@@ -37,7 +37,11 @@ describe('feedbackState', () => {
     expect(feedbackState(plan([meal(null), meal(null)]))).toBe('notChecked')
   })
 
-  it('calls a week with checked recipes and no feedback balanced', () => {
-    expect(feedbackState(plan([meal('Lentil soup'), meal(null)]))).toBe('balanced')
+  it("says only the recipes look balanced when some meals couldn't be checked", () => {
+    expect(feedbackState(plan([meal('Lentil soup'), meal(null)]))).toBe('partlyChecked')
+  })
+
+  it('calls a week balanced when every meal is a checked recipe without feedback', () => {
+    expect(feedbackState(plan([meal('Lentil soup'), meal('Salmon')]))).toBe('balanced')
   })
 })

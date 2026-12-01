@@ -13,15 +13,17 @@ export function weekDays(monday: string): string[] {
   return Array.from({ length: daysInWeek }, (_, day) => addDays(monday, day))
 }
 
-export type FeedbackState = 'empty' | 'feedback' | 'notChecked' | 'balanced'
+export type FeedbackState = 'empty' | 'feedback' | 'notChecked' | 'partlyChecked' | 'balanced'
 
 /**
  * What the feedback card can honestly say. Only recipes still in the catalogue (those with a title) carry nutrition
- * facts, so a week of free text gets no verdict rather than a "balanced" one.
+ * facts, so "balanced" is only said of the meals that could be checked.
  */
 export function feedbackState(plan: MealPlan): FeedbackState {
   if (plan.meals.length === 0) return 'empty'
   if (plan.feedback.length > 0) return 'feedback'
-  if (!plan.meals.some((m) => m.recipeTitle !== null)) return 'notChecked'
+  const checked = plan.meals.filter((m) => m.recipeTitle !== null).length
+  if (checked === 0) return 'notChecked'
+  if (checked < plan.meals.length) return 'partlyChecked'
   return 'balanced'
 }

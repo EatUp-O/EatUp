@@ -133,6 +133,7 @@ export const nb: Strings = {
     verdict: {
       empty: 'Legg inn noen måltider, så får du tilbakemelding på uka.',
       notChecked: 'Bare oppskrifter kan sjekkes. Velg en, så ser du hvordan uka ligger an.',
+      partlyChecked: 'Oppskriftene ser balanserte ut så langt. Måltider du har skrevet inn selv, kan ikke sjekkes.',
       balanced: 'Ser balansert ut så langt.',
     },
   },

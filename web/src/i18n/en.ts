@@ -134,6 +134,7 @@ export const en = {
     verdict: {
       empty: 'Plan some meals to get feedback on the week.',
       notChecked: 'Only recipes can be checked. Pick one to see how the week looks.',
+      partlyChecked: "The recipes look balanced so far. Meals you typed in yourself can't be checked.",
       balanced: 'Looks balanced so far.',
     },
   },

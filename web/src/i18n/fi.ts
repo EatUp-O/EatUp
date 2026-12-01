@@ -137,6 +137,7 @@ export const fi: Strings = {
     verdict: {
       empty: 'Suunnittele muutama ateria, niin saat palautetta viikosta.',
       notChecked: 'Vain reseptit voi tarkistaa. Valitse resepti, niin näet, miltä viikko näyttää.',
+      partlyChecked: 'Reseptit näyttävät toistaiseksi tasapainoisilta. Itse kirjoittamiasi aterioita ei voi tarkistaa.',
       balanced: 'Näyttää toistaiseksi tasapainoiselta.',
     },
   },
