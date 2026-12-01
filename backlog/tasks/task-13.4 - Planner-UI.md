@@ -1,11 +1,11 @@
 ---
 id: TASK-13.4
 title: Planner UI
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:01:00Z'
-updated_date: '2026-12-01T07:34:00Z'
+updated_date: '2026-12-01T07:51:00Z'
 labels:
   - frontend
 milestone: m-3
@@ -57,4 +57,12 @@ Flow walk (Walking: new planner screen and a fourth tab): npm run walk 20/20 (ph
 
 Checks: npm run typecheck, lint, npm test (dotnet 333, Vitest 99), npm run e2e 13/13.
 Qodo local review: round 1 found three Medium (failed removals give no explanation; recipe load failures look like no recipes; unassessed meals appear balanced), all fixed test-first; round 2 resolved them and found 'Cancelled meals still appear in the plan' (Medium), fixed test-first by disabling Cancel while saving; round 3 resolved it with no new findings. No Low findings.
+
+PR: https://github.com/EatUp-O/EatUp/pull/53. Qodo PR review round 1: 'Mixed weeks appear balanced too soon' (Medium) fixed in Agent round 1 with a partlyChecked verdict (feedbackState tests), copywriter-checked in nb/fi; Qodo marked it implemented on the head. Low findings for the product owner, left unchanged: 'Recipe picker ignores the user's alphabet order' (titles sorted with the server culture, not the user's language) and 'Unavailable recipes are described as typed-in meals' (a planned recipe that left the catalogue has no title, so the partlyChecked text calls it typed in). Arnica: no findings. Checks: typecheck, lint, npm test (dotnet 333, Vitest 100), e2e 13/13, walk 20/20, CI passed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+A Plan tab where users plan a week of meals and see how it looks while they plan. Each day has breakfast, lunch and dinner; a meal is a recipe that fits the profile's diet and allergies (new GET /api/recipes, sharing SuggestionEngine.Fits with the suggestions) or free text with an optional fast-food mark; meals are removed with one tap and weeks are browsed with previous/next. The week's feedback comes inside the meal-plan response, so plan and feedback refresh together after every change; the card shows suggestions only when some fit and only calls the week balanced when every meal could be checked (empty, notChecked, partlyChecked, balanced). Errors from removing a meal or loading recipes are shown. Texts in en, nb and fi (copywriter-checked), including the meal-plan API errors. Verified by 8 PlannerPage component tests (new jsdom setup), planner lib and backend tests, typecheck, lint, e2e and the flow walk (phone + desktop). Follow-ups for the product owner: two Low Qodo findings (recipe sort culture; retired recipes called typed-in) and the tab and word choices listed in the PR.
+<!-- SECTION:FINAL_SUMMARY:END -->
