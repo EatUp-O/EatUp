@@ -18,6 +18,7 @@ export const CupboardIcon = (p: IconProps) => <Svg {...p}><path d="M4 3h16v18H4z
 export const CounterIcon = (p: IconProps) => <Svg {...p}><path d="M3 11h18a9 9 0 0 1-18 0zM9 8c0-2 2-3 2-5M14 8c0-2 2-3 2-5" /></Svg>
 export const BasketIcon = (p: IconProps) => <Svg {...p}><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6" /></Svg>
 export const PotIcon = (p: IconProps) => <Svg {...p}><path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2" /></Svg>
+export const CalendarIcon = (p: IconProps) => <Svg {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></Svg>
 export const UserIcon = (p: IconProps) => <Svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></Svg>
 export const CheckIcon = (p: IconProps) => <Svg strokeWidth={2.6} {...p}><path d="M5 12.5l4.5 4.5L19 7" /></Svg>
 // data-icon lets the flow walk tell this icon from the check mark it replaced.
@@ -30,6 +31,8 @@ export const BellIcon = (p: IconProps) => <Svg {...p}><path d="M6 16V11a6 6 0 0 
 export const BarcodeIcon = (p: IconProps) => <Svg {...p}><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8" /></Svg>
 export const LeafIcon = (p: IconProps) => <Svg {...p}><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8" /></Svg>
 export const SearchIcon = (p: IconProps) => <Svg {...p}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></Svg>
+export const ChevronLeftIcon = (p: IconProps) => <Svg {...p}><path d="M15 5l-7 7 7 7" /></Svg>
+export const ChevronRightIcon = (p: IconProps) => <Svg {...p}><path d="M9 5l7 7-7 7" /></Svg>
 export const CloseIcon = (p: IconProps) => <Svg {...p}><path d="M6 6l12 12M18 6L6 18" /></Svg>
 
 /** The pea-pod logo, drawn in the design's own colours. */

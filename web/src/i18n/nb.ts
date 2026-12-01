@@ -1,12 +1,13 @@
 import type { Strings } from './en'
 
 const locale = 'nb-NO'
+const shortDate = (date: Date) => date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 
 // Norwegian Bokmål. Drafted from the English text; have a native speaker review changes.
 export const nb: Strings = {
   locale,
   appName: 'EatUp',
-  nav: { food: 'Maten min', cook: 'Lag mat', profile: 'Profil' },
+  nav: { food: 'Maten min', cook: 'Lag mat', plan: 'Ukeplan', profile: 'Profil' },
 
   inventory: {
     title: 'Maten min',
@@ -104,6 +105,36 @@ export const nb: Strings = {
       Legumes: 'bønner og linser',
       Eggs: 'egg',
       Dairy: 'meieriprodukter',
+    },
+  },
+
+  planner: {
+    title: 'Planlegg uka',
+    intro: 'Velg en oppskrift eller skriv hva du skal spise, og se hvordan uka ser ut.',
+    week: (monday: Date, sunday: Date) => `${shortDate(monday)} – ${shortDate(sunday)}`,
+    previousWeek: 'Forrige uke',
+    nextWeek: 'Neste uke',
+    thisWeek: 'Denne uka',
+    day: (date: Date) => date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short' }),
+    slot: { Breakfast: 'Frokost', Lunch: 'Lunsj', Dinner: 'Middag' },
+    add: 'Legg til',
+    addTo: (slot: string, day: string) => `Legg til ${slot.toLowerCase()} ${day}`,
+    recipe: 'Oppskrift',
+    chooseRecipe: 'Velg en oppskrift',
+    orWrite: 'Eller skriv hva du skal spise',
+    freeTextPlaceholder: 'f.eks. Suppe fra i går',
+    fastFood: 'Hurtigmat (takeaway, ferdigmat)',
+    fastFoodTag: 'hurtigmat',
+    save: 'Legg til i planen',
+    saving: 'Legger til…',
+    cancel: 'Avbryt',
+    remove: (meal: string) => `Fjern ${meal}`,
+    feedbackTitle: 'Slik ser uka ut',
+    verdict: {
+      empty: 'Legg inn noen måltider, så får du tilbakemelding på uka.',
+      notChecked: 'Bare oppskrifter kan sjekkes. Velg en, så ser du hvordan uka ligger an.',
+      partlyChecked: 'Oppskriftene ser balanserte ut så langt. Måltider du har skrevet inn selv, kan ikke sjekkes.',
+      balanced: 'Ser balansert ut så langt.',
     },
   },
 
@@ -209,6 +240,11 @@ export const nb: Strings = {
     expiryDate: 'Datoen må fylles ut.',
     amount: 'Mengden må være større enn null.',
     barcode: 'Strekkoden må ha 8 til 14 sifre.',
+    meal: 'Velg en oppskrift eller skriv hva du skal spise.',
+    slot: 'Velg frokost, lunsj eller middag.',
+    date: 'Dagen må være i uka du planlegger.',
+    recipeKey: 'Den oppskriften finnes ikke lenger.',
+    freeText: 'Skriv høyst 200 tegn.',
   },
 
   daysLeft: (days: number) => {

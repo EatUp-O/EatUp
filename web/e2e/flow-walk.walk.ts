@@ -1,8 +1,9 @@
 import { join } from 'node:path'
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import type { ExpiryKind } from '../src/api'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+import type { ExpiryKind, MealSlot } from '../src/api'
 import { en as text } from '../src/i18n/en'
-import { addDays, localIsoDate } from '../src/lib/dates'
+import { addDays, fromIsoDate, localIsoDate } from '../src/lib/dates'
+import { weekStart } from '../src/lib/planner'
 import { screenshotAnnotation } from './flow-walk-page'
 import { addItem, removeAllItems } from './kitchen'
 
@@ -323,6 +324,62 @@ test('eating, throwing out and deleting ask first', async ({ page, isMobile }) =
 // The edit screen's card of buttons that record what happened to the item.
 function outcomeCard(page: Page): Locator {
   return page.locator('.card', { has: page.getByLabel(text.form.useSome) })
+}
+
+test('planning a week shows feedback that follows each change', async ({ page, request }) => {
+  const monday = weekStart(localIsoDate())
+  await clearWeek(request, monday)
+  const feedback = page.getByRole('region', { name: text.planner.feedbackTitle })
+  const dayCard = (offset: number) => page.getByRole('region', { name: dayName(addDays(monday, offset)) })
+  const fastFood = (meals: number) => feedback.getByText(text.weeklyFeedback.kind.FastFood(meals))
+
+  await test.step('the planner opens on this week and asks for meals', async () => {
+    await page.goto('/')
+    await visible(page.getByRole('link', { name: text.nav.plan })).click()
+    await expect(page.getByRole('heading', { name: text.planner.title })).toBeVisible()
+    await expect(feedback.getByText(text.planner.verdict.empty)).toBeVisible()
+    await screenshot(page, 'planner-empty')
+  })
+
+  await test.step('three takeaway dinners bring fast-food feedback', async () => {
+    for (const day of [0, 1, 2]) await addMeal(dayCard(day), addDays(monday, day), 'Dinner', { freeText: 'Takeaway pizza', fastFood: true })
+    await expect(fastFood(3)).toBeVisible()
+    await screenshot(page, 'planner-feedback')
+  })
+
+  await test.step('a recipe from the list fills a lunch', async () => {
+    await addMeal(dayCard(3), addDays(monday, 3), 'Lunch', { recipe: true })
+    await expect(dayCard(3).getByRole('listitem')).toHaveCount(1)
+  })
+
+  await test.step('removing a takeaway updates the feedback at once', async () => {
+    await dayCard(2).getByRole('button', { name: text.planner.remove('Takeaway pizza') }).click()
+    await expect(fastFood(3)).toHaveCount(0)
+    await screenshot(page, 'planner-removed')
+  })
+})
+
+type Meal = { freeText?: string; fastFood?: boolean; recipe?: boolean }
+
+async function addMeal(day: Locator, date: string, slot: MealSlot, meal: Meal) {
+  await day.getByRole('button', { name: text.planner.addTo(text.planner.slot[slot], dayName(date)) }).click()
+  if (meal.recipe) await day.getByLabel(text.planner.recipe).selectOption({ index: 1 })
+  if (meal.freeText) await day.getByLabel(text.planner.orWrite).fill(meal.freeText)
+  if (meal.fastFood) await day.getByRole('checkbox', { name: text.planner.fastFood }).check()
+  await day.getByRole('button', { name: text.planner.save }).click()
+  await expect(day.getByRole('button', { name: text.planner.save })).toHaveCount(0)
+}
+
+function dayName(date: string): string {
+  return text.planner.day(fromIsoDate(date))
+}
+
+// Phone and desktop walk the same database, so each starts the week empty.
+async function clearWeek(request: APIRequestContext, monday: string) {
+  const plan: { meals: { id: number }[] } = await (await request.get(`/api/meal-plans/${monday}`)).json()
+  for (const meal of plan.meals) {
+    expect((await request.delete(`/api/meal-plans/${monday}/meals/${meal.id}`, { headers: { 'X-EatUp': '1' } })).ok()).toBe(true)
+  }
 }
 
 // Visible to Playwright isn't the same as visible to the user: a fixed bar can sit on top of a button.

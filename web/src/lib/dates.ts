@@ -11,6 +11,12 @@ export function addDays(isoDate: string, days: number): string {
   return localIsoDate(new Date(y, m - 1, d + days))
 }
 
+/** A `YYYY-MM-DD` date as local midnight, for formatting and weekdays. */
+export function fromIsoDate(isoDate: string): Date {
+  const [y, m, d] = parseIsoDate(isoDate)
+  return new Date(y, m - 1, d)
+}
+
 function parseIsoDate(isoDate: string): [number, number, number] {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate)
   if (!match) throw new Error(`Not a YYYY-MM-DD date: "${isoDate}"`)

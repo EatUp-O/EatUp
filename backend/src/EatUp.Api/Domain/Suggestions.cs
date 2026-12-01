@@ -19,23 +19,25 @@ public static class SuggestionEngine
         };
     }
 
+    /// <summary>Whether the recipe is safe to cook as written, optional ingredients included, for the profile's diet and allergies.</summary>
+    public static bool Fits(Recipe recipe, UserProfile profile, Catalog catalog)
+    {
+        var ingredients = recipe.Ingredients.Select(ri => catalog.Find(ri.Key)!).ToList();
+        return !ingredients.Any(i => i.Allergens.Any(profile.Allergens.Contains)) && IsSuitable(ingredients.Select(i => i.Animal), profile.Diet);
+    }
+
     /// <summary>
     /// Recipes that use at least one urgent item, with allergens and unsuitable diets excluded,
     /// ranked so the most urgent items and the most plant-based dishes come first.
     /// </summary>
     public static IReadOnlyList<Suggestion> Suggest(Catalog catalog, UserProfile profile, IReadOnlyList<PantryItem> items, int limit = 5)
     {
-        var allergens = profile.Allergens.ToHashSet();
         var ranked = new List<Suggestion>();
 
-        foreach (var recipe in catalog.Recipes)
+        foreach (var recipe in catalog.Recipes.Where(r => Fits(r, profile, catalog)))
         {
-            // Optional ingredients count too: a suggestion must be safe to cook as written.
             var ingredients = recipe.Ingredients.Select(ri => (ri, ing: catalog.Find(ri.Key)!)).ToList();
-            if (ingredients.Any(x => x.ing.Allergens.Any(allergens.Contains))) continue;
-
             var animals = ingredients.Select(x => x.ing.Animal).ToList();
-            if (!IsSuitable(animals, profile.Diet)) continue;
 
             var keys = ingredients.Select(x => x.ing.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var uses = items

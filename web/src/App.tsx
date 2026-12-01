@@ -10,12 +10,14 @@ import { InventoryPage } from './features/inventory/InventoryPage'
 import { PhoneHeaderSearch } from './features/inventory/InventorySearch'
 import { ItemFormPage } from './features/inventory/ItemFormPage'
 import { CookNowPage } from './features/suggestions/CookNowPage'
+import { PlannerPage } from './features/planner/PlannerPage'
 import { ProfilePage } from './features/profile/ProfilePage'
-import { BasketIcon, Logo, PotIcon, UserIcon } from './icons'
+import { BasketIcon, CalendarIcon, Logo, PotIcon, UserIcon } from './icons'
 
 const tabs = () => [
   { to: '/', icon: <BasketIcon size={22} />, label: strings.nav.food },
   { to: '/cook', icon: <PotIcon size={22} />, label: strings.nav.cook },
+  { to: '/plan', icon: <CalendarIcon size={22} />, label: strings.nav.plan },
   { to: '/profile', icon: <UserIcon size={22} />, label: strings.nav.profile },
 ]
 
@@ -56,6 +58,7 @@ export function App() {
             <Route path="/items/new" element={<ItemFormPage />} />
             <Route path="/items/:id" element={<ItemFormPage />} />
             <Route path="/cook" element={<CookNowPage />} />
+            <Route path="/plan" element={<PlannerPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Routes>
         </main>
@@ -63,7 +66,7 @@ export function App() {
 
       {/* Phone: bottom tab bar */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-ink bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="mx-auto grid h-[84px] max-w-lg grid-cols-3 items-center px-2">
+        <div className="mx-auto grid h-[84px] max-w-lg grid-cols-4 items-center px-2">
           {tabs().map((t) => <BottomTab key={t.to} {...t} />)}
         </div>
       </nav>

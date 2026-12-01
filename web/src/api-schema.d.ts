@@ -657,6 +657,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RecipeSummaryDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/push/vapid-public-key": {
         parameters: {
             query?: never;
@@ -1119,6 +1154,8 @@ export interface components {
         ExpiryAdvice: "None" | "LookSmellTaste" | "CheckPackage";
         /** @enum {unknown} */
         ExpiryKind: "UseBy" | "BestBefore";
+        /** @enum {unknown} */
+        FoodSuggestion: "OilyFish" | "Walnuts" | "Flaxseed" | "ChiaSeeds" | "Legumes" | "Eggs" | "Dairy";
         HealthDto: {
             status: string;
         };
@@ -1196,6 +1233,7 @@ export interface components {
             /** Format: date */
             weekStart: string;
             meals: components["schemas"]["PlannedMealDto"][];
+            feedback: components["schemas"]["WeeklyFeedback"][];
         };
         /** @enum {unknown} */
         MealSlot: "Breakfast" | "Lunch" | "Dinner";
@@ -1281,6 +1319,12 @@ export interface components {
             /** Format: int32 */
             sent: number;
         };
+        RecipeSummaryDto: {
+            key: string;
+            title: string;
+            /** Format: int32 */
+            minutes: number;
+        };
         ShoppingInput: {
             name: string;
             /** @default false */
@@ -1317,6 +1361,16 @@ export interface components {
             lastMonth: components["schemas"]["MonthCounts"];
             hasHistory: boolean;
         };
+        WeeklyFeedback: {
+            kind: components["schemas"]["WeeklyFeedbackKind"];
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            swap: number;
+            suggestions: components["schemas"]["FoodSuggestion"][];
+        };
+        /** @enum {unknown} */
+        WeeklyFeedbackKind: "NoOmega3" | "LowProteinDays" | "FastFood" | "RedMeat";
     };
     responses: never;
     parameters: never;

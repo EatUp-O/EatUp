@@ -72,6 +72,26 @@ public class MealPlanApiTests : IClassFixture<ApiTests.Factory>
     }
 
     [Fact]
+    public async Task The_planner_lists_recipes_with_their_titles()
+    {
+        var recipes = await _client.GetFromJsonAsync<List<RecipeSummaryDto>>("/api/recipes", Json);
+
+        Assert.Contains(recipes!, r => r.Key == "veggie-omelette" && r.Title.Length > 0 && r.Minutes > 0);
+    }
+
+    [Fact]
+    public async Task A_week_comes_with_its_feedback()
+    {
+        var week = new DateOnly(2027, 4, 5);
+        foreach (var day in Enumerable.Range(0, 3))
+            await AddAsync(week, new PlannedMealInput(week.AddDays(day), MealSlot.Dinner, null, "Takeaway", FastFood: true));
+
+        var plan = await GetWeekAsync(week);
+
+        Assert.Equal(3, Assert.Single(plan.Feedback, f => f.Kind == WeeklyFeedbackKind.FastFood).Count);
+    }
+
+    [Fact]
     public async Task A_new_meal_can_be_read_from_its_location()
     {
         var created = await _client.PostAsJsonAsync($"/api/meal-plans/{Monday:yyyy-MM-dd}/meals",
