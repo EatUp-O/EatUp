@@ -9,6 +9,10 @@ public static class MealPlanning
 
     public static DateOnly WeekStart(DateOnly date) => date.AddDays(-DaysSinceMonday(date.DayOfWeek));
 
+    /// <summary>The recipes the planner offers: those that fit the user's diet and allergies.</summary>
+    public static IReadOnlyList<Recipe> RecipesFor(Catalog catalog, UserProfile profile) =>
+        catalog.Recipes.Where(r => SuggestionEngine.Fits(r, profile, catalog)).ToList();
+
     /// <summary>Blank text counts as missing, and a known recipe key takes the catalogue's spelling.</summary>
     public static MealChoice Normalize(MealChoice choice, Catalog catalog) => choice with
     {

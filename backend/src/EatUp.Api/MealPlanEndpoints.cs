@@ -22,13 +22,17 @@ public record PlannedMealInput(
 
 public record PlannedMealDto(int Id, DateOnly Date, MealSlot Slot, string? RecipeKey, string? RecipeTitle, string? FreeText, bool FastFood);
 
-public record MealPlanDto(DateOnly WeekStart, IReadOnlyList<PlannedMealDto> Meals);
+public record MealPlanDto(DateOnly WeekStart, IReadOnlyList<PlannedMealDto> Meals, IReadOnlyList<WeeklyFeedback> Feedback);
+
+public record RecipeSummaryDto(string Key, string Title, int Minutes);
 
 /// <summary>The weekly meal planner. A <c>{week}</c> route value is any date in the week; weeks start on Monday.</summary>
 public static class MealPlanEndpoints
 {
     public static void MapMealPlans(this RouteGroupBuilder api)
     {
+        api.MapGet("/recipes", ListRecipesAsync);
+
         var plans = api.MapGroup("/meal-plans");
         plans.MapGet("/current", GetCurrentWeekAsync);
         plans.MapGet("/{week}", GetWeekAsync);
@@ -42,15 +46,23 @@ public static class MealPlanEndpoints
             .Produces(StatusCodes.Status204NoContent).Produces(StatusCodes.Status404NotFound);
     }
 
+    private static async Task<IEnumerable<RecipeSummaryDto>> ListRecipesAsync(Pantry pantry, Catalog catalog)
+    {
+        var profile = await pantry.GetProfileAsync();
+        return MealPlanning.RecipesFor(catalog, profile)
+            .Select(r => new RecipeSummaryDto(r.Key, catalog.TextOf(r, profile.LanguageOrDefault).Title, r.Minutes))
+            .OrderBy(r => r.Title, StringComparer.CurrentCultureIgnoreCase);
+    }
+
     // "This week" is decided in the user's time zone, so Sunday evening abroad doesn't jump to next week.
     private static async Task<MealPlanDto> GetCurrentWeekAsync(EatUpDb db, Pantry pantry, Catalog catalog)
     {
         var profile = await pantry.GetProfileAsync();
-        return await PlanDtoAsync(db, catalog, MealPlanning.WeekStart(pantry.Today(profile)), profile.LanguageOrDefault);
+        return await PlanDtoAsync(db, catalog, MealPlanning.WeekStart(pantry.Today(profile)), profile);
     }
 
     private static async Task<MealPlanDto> GetWeekAsync(DateOnly week, EatUpDb db, Pantry pantry, Catalog catalog) =>
-        await PlanDtoAsync(db, catalog, MealPlanning.WeekStart(week), (await pantry.GetProfileAsync()).LanguageOrDefault);
+        await PlanDtoAsync(db, catalog, MealPlanning.WeekStart(week), await pantry.GetProfileAsync());
 
     private static async Task<IResult> GetMealAsync(DateOnly week, int id, EatUpDb db, Pantry pantry, Catalog catalog) =>
         await MealsInWeek(db, MealPlanning.WeekStart(week)).SingleOrDefaultAsync(m => m.Id == id) is { } meal
@@ -98,13 +110,16 @@ public static class MealPlanEndpoints
     private static IQueryable<PlannedMeal> MealsInWeek(EatUpDb db, DateOnly weekStart) =>
         db.PlannedMeals.Where(m => db.MealPlans.Any(p => p.Id == m.MealPlanId && p.WeekStart == weekStart));
 
-    private static async Task<MealPlanDto> PlanDtoAsync(EatUpDb db, Catalog catalog, DateOnly weekStart, Language language)
+    private static async Task<MealPlanDto> PlanDtoAsync(EatUpDb db, Catalog catalog, DateOnly weekStart, UserProfile profile)
     {
         var meals = await MealsInWeek(db, weekStart).ToListAsync();
         // Slots are stored as text, so they're ordered here by enum value rather than alphabetically in SQL.
-        var ordered = meals.OrderBy(m => m.Date).ThenBy(m => m.Slot).ThenBy(m => m.Id);
-        return new MealPlanDto(weekStart, ordered.Select(m => ToDto(m, catalog, language)).ToList());
+        var ordered = meals.OrderBy(m => m.Date).ThenBy(m => m.Slot).ThenBy(m => m.Id).ToList();
+        var feedback = WeeklyFeedbackRules.Analyse(ordered.Select(ToChoice), profile, catalog);
+        return new MealPlanDto(weekStart, ordered.Select(m => ToDto(m, catalog, profile.LanguageOrDefault)).ToList(), feedback);
     }
+
+    private static MealChoice ToChoice(PlannedMeal meal) => new(meal.Date, meal.Slot, meal.RecipeKey, meal.FreeText, meal.FastFood);
 
     private static PlannedMeal Apply(PlannedMeal meal, MealChoice choice)
     {

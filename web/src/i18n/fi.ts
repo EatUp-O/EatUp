@@ -1,6 +1,7 @@
 import type { Strings } from './en'
 
 const locale = 'fi-FI'
+const shortDate = (date: Date) => date.toLocaleDateString(locale, { day: 'numeric', month: 'numeric' })
 
 // Every Finnish month name ends in "kuu", so "in <month>" is always "<Month>ssa" (marraskuu → Marraskuussa).
 const inMonth = (month: string) => `${month.charAt(0).toUpperCase()}${month.slice(1)}ssa`
@@ -9,7 +10,7 @@ const inMonth = (month: string) => `${month.charAt(0).toUpperCase()}${month.slic
 export const fi: Strings = {
   locale,
   appName: 'EatUp',
-  nav: { food: 'Ruokani', cook: 'Kokkaa nyt', profile: 'Profiili' },
+  nav: { food: 'Ruokani', cook: 'Kokkaa nyt', plan: 'Viikko', profile: 'Profiili' },
 
   inventory: {
     title: 'Ruokani',
@@ -107,6 +108,36 @@ export const fi: Strings = {
       Legumes: 'papuja ja linssejä',
       Eggs: 'kananmunia',
       Dairy: 'maitotuotteita',
+    },
+  },
+
+  planner: {
+    title: 'Suunnittele viikko',
+    intro: 'Valitse resepti tai kirjoita, mitä aiot syödä, ja katso, miltä viikko näyttää.',
+    week: (monday: Date, sunday: Date) => `${shortDate(monday)}–${shortDate(sunday)}`,
+    previousWeek: 'Edellinen viikko',
+    nextWeek: 'Seuraava viikko',
+    thisWeek: 'Tämä viikko',
+    // With a numeric month the locale gives the essive "maanantaina"; a heading needs the plain weekday.
+    day: (date: Date) => `${date.toLocaleDateString(locale, { weekday: 'long' })} ${shortDate(date)}`,
+    slot: { Breakfast: 'Aamupala', Lunch: 'Lounas', Dinner: 'Päivällinen' },
+    add: 'Lisää',
+    addTo: (slot: string, day: string) => `Lisää ${slot.toLowerCase()}: ${day}`,
+    recipe: 'Resepti',
+    chooseRecipe: 'Valitse resepti',
+    orWrite: 'Tai kirjoita, mitä aiot syödä',
+    freeTextPlaceholder: 'esim. Keiton loput',
+    fastFood: 'Pikaruoka (nouto- tai valmisruoka)',
+    fastFoodTag: 'pikaruoka',
+    save: 'Lisää suunnitelmaan',
+    saving: 'Lisätään…',
+    cancel: 'Peruuta',
+    remove: (meal: string) => `Poista ${meal}`,
+    feedbackTitle: 'Miltä viikko näyttää',
+    verdict: {
+      empty: 'Suunnittele muutama ateria, niin saat palautetta viikosta.',
+      notChecked: 'Vain reseptit voi tarkistaa. Valitse resepti, niin näet, miltä viikko näyttää.',
+      balanced: 'Näyttää toistaiseksi tasapainoiselta.',
     },
   },
 
@@ -212,6 +243,11 @@ export const fi: Strings = {
     expiryDate: 'Päiväys on pakollinen.',
     amount: 'Määrän on oltava suurempi kuin nolla.',
     barcode: 'Viivakoodissa on oltava 8–14 numeroa.',
+    meal: 'Valitse resepti tai kirjoita, mitä aiot syödä.',
+    slot: 'Valitse aamupala, lounas tai päivällinen.',
+    date: 'Päivän on oltava valitulla viikolla.',
+    recipeKey: 'Tätä reseptiä ei enää löydy.',
+    freeText: 'Kirjoita enintään 200 merkkiä.',
   },
 
   daysLeft: (days: number) => {

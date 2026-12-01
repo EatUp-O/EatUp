@@ -1,13 +1,14 @@
-import type { Allergen, DietType, ExpiryKind, StorageLocation, Urgency } from '../api'
+import type { Allergen, DietType, ExpiryKind, FoodSuggestion, MealSlot, StorageLocation, Urgency, WeeklyFeedbackKind } from '../api'
 import type { Encouragement } from '../lib/wasteStats'
 
 const locale = 'en-GB'
+const shortDate = (date: Date) => date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 
 // English is the source language: the other languages must have exactly the same keys (see Strings).
 export const en = {
   locale,
   appName: 'EatUp',
-  nav: { food: 'My food', cook: 'Cook now', profile: 'Profile' },
+  nav: { food: 'My food', cook: 'Cook now', plan: 'Plan', profile: 'Profile' },
 
   inventory: {
     title: 'My food',
@@ -89,14 +90,13 @@ export const en = {
     delete: 'Delete for good?',
   },
 
-  // Keyed by the API's WeeklyFeedbackKind and FoodSuggestion; the planner (TASK-13.4) shows them.
   weeklyFeedback: {
     kind: {
       NoOmega3: () => 'No omega-3 source this week.',
       LowProteinDays: (days: number) => `Low on protein on ${days} days.`,
       FastFood: (meals: number) => `Fast food ${meals} times this week.`,
       RedMeat: (meals: number, swap: number) => `Red or processed meat ${meals} times this week. How about swapping ${swap} of them?`,
-    },
+    } satisfies Record<WeeklyFeedbackKind, (count: number, swap: number) => string>,
     tryFoods: (foods: string[]) => `Try ${new Intl.ListFormat(locale, { type: 'disjunction' }).format(foods)}.`,
     foods: {
       OilyFish: 'oily fish',
@@ -106,6 +106,35 @@ export const en = {
       Legumes: 'beans and lentils',
       Eggs: 'eggs',
       Dairy: 'dairy',
+    } satisfies Record<FoodSuggestion, string>,
+  },
+
+  planner: {
+    title: 'Plan the week',
+    intro: "Pick a recipe or write what you'll eat, and see how the week looks.",
+    week: (monday: Date, sunday: Date) => `${shortDate(monday)} – ${shortDate(sunday)}`,
+    previousWeek: 'Previous week',
+    nextWeek: 'Next week',
+    thisWeek: 'This week',
+    day: (date: Date) => date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short' }),
+    slot: { Breakfast: 'Breakfast', Lunch: 'Lunch', Dinner: 'Dinner' } satisfies Record<MealSlot, string>,
+    add: 'Add',
+    addTo: (slot: string, day: string) => `Add ${slot.toLowerCase()} on ${day}`,
+    recipe: 'Recipe',
+    chooseRecipe: 'Choose a recipe',
+    orWrite: "Or write what you'll eat",
+    freeTextPlaceholder: 'e.g. Leftover soup',
+    fastFood: 'Fast food (takeaway, ready meal)',
+    fastFoodTag: 'fast food',
+    save: 'Add to the plan',
+    saving: 'Adding…',
+    cancel: 'Cancel',
+    remove: (meal: string) => `Remove ${meal}`,
+    feedbackTitle: 'How the week looks',
+    verdict: {
+      empty: 'Plan some meals to get feedback on the week.',
+      notChecked: 'Only recipes can be checked. Pick one to see how the week looks.',
+      balanced: 'Looks balanced so far.',
     },
   },
 
@@ -213,6 +242,11 @@ export const en = {
     expiryDate: 'Expiry date is required.',
     amount: 'Amount must be more than zero.',
     barcode: 'Barcode must be 8 to 14 digits.',
+    meal: "Choose a recipe or write what you'll eat.",
+    slot: 'Choose breakfast, lunch or dinner.',
+    date: "The day must be in the week you're planning.",
+    recipeKey: 'That recipe is no longer available.',
+    freeText: 'Write at most 200 characters.',
   } as Record<string, string | undefined>,
 
   daysLeft: (days: number) => {

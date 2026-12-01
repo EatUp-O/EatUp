@@ -23,6 +23,14 @@ export type Language = NonNullable<Schemas['Language']>
 export type DietType = Schemas['DietType']
 export type Allergen = Schemas['Allergen']
 export type WasteSummary = Schemas['WasteSummary']
+export type MealPlan = Schemas['MealPlanDto']
+export type PlannedMeal = Schemas['PlannedMealDto']
+export type PlannedMealInput = Schemas['PlannedMealInput']
+export type MealSlot = Schemas['MealSlot']
+export type WeeklyFeedback = Schemas['WeeklyFeedback']
+export type WeeklyFeedbackKind = Schemas['WeeklyFeedbackKind']
+export type FoodSuggestion = Schemas['FoodSuggestion']
+export type RecipeSummary = Schemas['RecipeSummaryDto']
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -62,6 +70,7 @@ async function unwrap<T>(call: Promise<{ data?: T; error?: unknown; response: Re
 }
 
 const itemPath = (id: number) => ({ params: { path: { id } } })
+const weekPath = (week: string) => ({ params: { path: { week } } })
 
 export const api = {
   items: (status: ItemStatus = 'Active') => unwrap(client.GET('/api/items', { params: { query: { status } } })),
@@ -80,6 +89,13 @@ export const api = {
   product: (barcode: string) => unwrap(client.GET('/api/products/{barcode}', { params: { path: { barcode } } })),
   suggestions: () => unwrap(client.GET('/api/suggestions')),
   wasteStats: () => unwrap(client.GET('/api/stats/waste')),
+  recipes: () => unwrap(client.GET('/api/recipes')),
+  /** The week holding the given date, with the week's feedback. */
+  mealPlan: (week: string) => unwrap(client.GET('/api/meal-plans/{week}', weekPath(week))),
+  addMeal: (week: string, input: PlannedMealInput) =>
+    unwrap(client.POST('/api/meal-plans/{week}/meals', { ...weekPath(week), body: input })),
+  deleteMeal: (week: string, id: number) =>
+    unwrap(client.DELETE('/api/meal-plans/{week}/meals/{id}', { params: { path: { week, id } } })),
 
   vapidPublicKey: () => unwrap(client.GET('/api/push/vapid-public-key')).then((r) => r.publicKey),
   subscribe: (subscription: PushSubscriptionJSON) =>

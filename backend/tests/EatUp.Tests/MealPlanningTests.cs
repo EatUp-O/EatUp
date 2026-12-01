@@ -19,6 +19,14 @@ public class MealPlanningTests
     }
 
     [Fact]
+    public void The_planner_offers_only_recipes_that_fit_the_diet_and_allergies()
+    {
+        var recipes = MealPlanning.RecipesFor(Catalog, new UserProfile { Diet = DietType.Vegan, Allergens = [Allergen.TreeNuts] });
+
+        Assert.Equal(["spinach-tofu", "spinach-saute"], recipes.Select(r => r.Key));
+    }
+
+    [Fact]
     public void A_recipe_meal_is_valid()
     {
         Assert.Empty(Validate(Choice(recipeKey: "omelette")));

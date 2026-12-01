@@ -580,6 +580,28 @@
         }
       }
     },
+    "/api/recipes": {
+      "get": {
+        "tags": [
+          "MealPlanEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/push/vapid-public-key": {
       "get": {
         "tags": [
@@ -1039,6 +1061,17 @@
           "BestBefore"
         ]
       },
+      "FoodSuggestion": {
+        "enum": [
+          "OilyFish",
+          "Walnuts",
+          "Flaxseed",
+          "ChiaSeeds",
+          "Legumes",
+          "Eggs",
+          "Dairy"
+        ]
+      },
       "HealthDto": {
         "required": [
           "status"
@@ -1332,7 +1365,8 @@
       "MealPlanDto": {
         "required": [
           "weekStart",
-          "meals"
+          "meals",
+          "feedback"
         ],
         "type": "object",
         "properties": {
@@ -1344,6 +1378,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PlannedMealDto"
+            }
+          },
+          "feedback": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyFeedback"
             }
           }
         }
@@ -1699,6 +1739,26 @@
           }
         }
       },
+      "RecipeSummaryDto": {
+        "required": [
+          "key",
+          "title",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ShoppingInput": {
         "required": [
           "name"
@@ -1831,6 +1891,42 @@
             "type": "boolean"
           }
         }
+      },
+      "WeeklyFeedback": {
+        "required": [
+          "kind",
+          "count",
+          "swap",
+          "suggestions"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/WeeklyFeedbackKind"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "swap": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoodSuggestion"
+            }
+          }
+        }
+      },
+      "WeeklyFeedbackKind": {
+        "enum": [
+          "NoOmega3",
+          "LowProteinDays",
+          "FastFood",
+          "RedMeat"
+        ]
       }
     }
   },
