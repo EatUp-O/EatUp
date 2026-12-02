@@ -37,6 +37,45 @@ test("a new user's first kitchen: the demo data", async ({ page, request }) => {
   })
 })
 
+test('logging out and back in to the same kitchen', async ({ page }) => {
+  await test.step('Profile ends with the account and a way to log out', async () => {
+    await page.goto('/profile')
+    await expect(page.getByText(text.auth.signedInAs('demo@eatup.local'))).toBeVisible()
+    await page.getByRole('button', { name: text.auth.logOut }).scrollIntoViewIfNeeded()
+    await screenshot(page, 'profile-account')
+  })
+
+  await test.step('after logging out, the login page asks for email and password', async () => {
+    await page.getByRole('button', { name: text.auth.logOut }).click()
+    await expect(page.getByRole('heading', { name: text.auth.logInTitle })).toBeVisible()
+    await screenshot(page, 'login-page')
+  })
+
+  await test.step('a wrong password says so without saying which part was wrong', async () => {
+    await page.getByLabel(text.auth.email).fill('demo@eatup.local')
+    await page.getByLabel(text.auth.password).fill('not the password')
+    await page.getByRole('button', { name: text.auth.logIn, exact: true }).click()
+    await expect(page.getByRole('alert')).toHaveText(text.auth.wrongPassword)
+    await screenshot(page, 'login-wrong-password')
+  })
+
+  await test.step('creating an account asks for a longer password', async () => {
+    await page.getByRole('button', { name: text.auth.toRegister }).click()
+    await expect(page.getByRole('heading', { name: text.auth.registerTitle })).toBeVisible()
+    await expect(page.getByText(text.auth.passwordHint)).toBeVisible()
+    await screenshot(page, 'register-page')
+  })
+
+  await test.step('the demo button opens the same kitchen again', async () => {
+    await page.getByRole('button', { name: text.auth.toLogIn }).click()
+    await screenshot(page, 'login-with-demo-button')
+    await page.getByRole('button', { name: text.auth.continueAsDemo }).click()
+    await visible(page.getByRole('link', { name: text.nav.food })).click()
+    await expect(row(group(page, text.urgency.Soon), 'Eggs')).toBeVisible()
+    await screenshot(page, 'logged-back-in')
+  })
+})
+
 test('the main loop: see the kitchen, add food, cook, eat it, see the month', async ({ page }) => {
   await test.step('the kitchen shows every urgency group', async () => {
     await page.goto('/')

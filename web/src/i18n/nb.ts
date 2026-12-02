@@ -173,6 +173,29 @@ export const nb: Strings = {
     language: 'Språk',
   },
 
+  auth: {
+    logInTitle: 'Logg inn',
+    registerTitle: 'Opprett konto',
+    welcome: 'Hold styr på maten og spis den før den blir dårlig.',
+    email: 'E-post',
+    password: 'Passord',
+    passwordHint: 'Minst 8 tegn.',
+    logIn: 'Logg inn',
+    register: 'Opprett konto',
+    toRegister: 'Ny her? Opprett konto',
+    toLogIn: 'Har du allerede konto? Logg inn',
+    or: 'eller',
+    wrongPassword: 'Feil e-post eller passord. Etter 5 feil forsøk må du vente noen minutter.',
+    signUpsClosed: 'Det går ikke an å opprette nye kontoer her.',
+    googleEmailTaken: 'Det finnes allerede en konto med denne e-postadressen. Logg inn med passordet ditt.',
+    continueAsDemo: 'Fortsett med demokontoen',
+    googleFailed: 'Innlogging med Google fungerte ikke. Prøv igjen, eller bruk e-posten din.',
+    retry: 'Prøv igjen',
+    account: 'Konto',
+    signedInAs: (email: string) => `Logget inn som ${email}`,
+    logOut: 'Logg ut',
+  },
+
   waste: {
     title: 'Maten din',
     thisMonth: (month: string) => `I ${month}`,
@@ -245,6 +268,8 @@ export const nb: Strings = {
     date: 'Dagen må være i uka du planlegger.',
     recipeKey: 'Den oppskriften finnes ikke lenger.',
     freeText: 'Skriv høyst 200 tegn.',
+    email: 'Skriv inn en gyldig e-postadresse. Har du allerede konto med den? Logg inn i stedet.',
+    password: 'Bruk minst 8 tegn.',
   },
 
   daysLeft: (days: number) => {

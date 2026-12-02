@@ -100,10 +100,17 @@ jobs:
 
       - run: docker build --tag eatup-demo .
 
-      # Like Render: the port comes in PORT and the data folder starts empty.
+      # Like Render: the port and the test login come from the environment, and the data folder starts empty.
+      # The login is made up for this run only; the real demo's login lives in Render and Checkly, never in the repo.
       - name: Container starts with fresh demo data
         run: |
-          docker run --detach --name eatup --env PORT=10000 --publish 10000:10000 eatup-demo
+          DEMO_EMAIL=ci-demo@eatup.test
+          DEMO_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$DEMO_PASSWORD"
+          { echo "DEMO_EMAIL=$DEMO_EMAIL"; echo "DEMO_PASSWORD=$DEMO_PASSWORD"; } >> "$GITHUB_ENV"
+          docker run --detach --name eatup --env PORT=10000 \
+            --env Accounts__Demo__Email="$DEMO_EMAIL" --env Accounts__Demo__Password="$DEMO_PASSWORD" \
+            --publish 10000:10000 eatup-demo
           for attempt in $(seq 1 30); do
             curl --silent --fail http://localhost:10000/api/health && exit 0
             sleep 2
@@ -111,13 +118,22 @@ jobs:
           echo "::error::The container never answered /api/health."
           exit 1
 
-      - name: Container serves the app, the API and the demo data, with dev endpoints and daily notifications off
+      - name: Container serves the app, the API and the demo data behind the test login, with sign-ups, dev endpoints and daily notifications off
         run: |
           curl --silent --fail http://localhost:10000/profile | grep --quiet 'id="root"' \
             || { echo "::error::/profile did not return the web app."; exit 1; }
-          curl --silent --fail http://localhost:10000/api/items | grep --quiet '"name":"Yogurt"' \
-            || { echo "::error::/api/items has no demo data."; exit 1; }
-          dev_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST --header 'X-EatUp: 1' http://localhost:10000/api/dev/reset-demo-data)"
+          anonymous_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:10000/api/items)"
+          [ "$anonymous_status" = 401 ] || { echo "::error::/api/items answers without signing in (HTTP $anonymous_status)."; exit 1; }
+          jq --null-input --arg email "$DEMO_EMAIL" --arg password "$DEMO_PASSWORD" '{email: $email, password: $password}' \
+            | curl --silent --fail --cookie-jar cookies.txt --header 'X-EatUp: 1' --header 'Content-Type: application/json' --data @- \
+              http://localhost:10000/api/auth/login \
+            || { echo "::error::The test login from the environment could not sign in."; exit 1; }
+          curl --silent --fail --cookie cookies.txt http://localhost:10000/api/items | grep --quiet '"name":"Yogurt"' \
+            || { echo "::error::/api/items has no demo data for the test login."; exit 1; }
+          signup_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'X-EatUp: 1' --header 'Content-Type: application/json' \
+            --data '{"email":"stranger@example.com","password":"a long password"}' http://localhost:10000/api/auth/register)"
+          [ "$signup_status" = 403 ] || { echo "::error::Strangers can create accounts on the demo (HTTP $signup_status)."; exit 1; }
+          dev_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --cookie cookies.txt --request POST --header 'X-EatUp: 1' http://localhost:10000/api/dev/reset-demo-data)"
           [ "$dev_status" = 404 ] || { echo "::error::Dev endpoints answer in the container (HTTP $dev_status)."; exit 1; }
           docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' eatup | grep --quiet --line-regexp 'Push__EnableDailyJob=false' \
             || { echo "::error::The container would send daily notifications to anyone's push endpoint."; exit 1; }

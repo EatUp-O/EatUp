@@ -44,10 +44,12 @@ npm run dev
 This starts the C# backend (http://localhost:5080) and the web app (http://localhost:5173) together. On first run the backend:
 
 - creates the SQLite database in `backend/data/` (git-ignored) and applies any pending EF Core migrations
-- fills it with demo food: **avocado expires today**, **eggs tomorrow**, opened milk, spinach and bread in 2 days, and so on. Dates are relative to the current day, so there's always something to cook.
+- creates the local demo account and fills its kitchen with demo food: **avocado expires today**, **eggs tomorrow**, opened milk, spinach and bread in 2 days, and so on. Dates are relative to the current day, so there's always something to cook. Food you saved before accounts existed moves to this account.
 - generates Web Push (VAPID) keys into `backend/data/vapid.json`
 
-Then open **http://localhost:5173**. There's no login in the MVP: it's a single local user.
+Then open **http://localhost:5173**. Locally the app signs you in as the demo account (`demo@eatup.local`) by itself. To try accounts, log out on the Profile page: you can then create a new account with any email and a password of at least 8 characters, log in to one you made, or press **Continue as the demo account** to go back. Logging out is remembered on that browser until you sign in again.
+
+The local demo account has no password, and signing in without one works only in Development (`appsettings.Development.json`), never on a deployment. "Sign in with Google" appears only once you set a Google OAuth client ID (free, no card) in user secrets: `dotnet user-secrets set Accounts:GoogleClientId <id> --project backend/src/EatUp.Api`. Google's sign-in script then loads from `accounts.google.com`; without a client ID nothing is sent to Google.
 
 To start from scratch, stop the app and delete `backend/data/eatup.db`. Keep `vapid.json`, or installed apps must turn notifications on again.
 
@@ -95,11 +97,26 @@ This prints a temporary `https://….trycloudflare.com` address you can open on 
 
 ## Optional: a demo deploy
 
-The `Dockerfile` builds the web app and the API into one container, and CI checks that it starts. You don't need Docker on your own machine: a free host builds it from the repo. On [Render](https://render.com) (free, no card), choose **New → Web Service**, connect the repo, pick **Docker** and the **Free** plan; no settings or environment variables are needed. Caveats:
+The `Dockerfile` builds the web app and the API into one container, and CI checks that it starts. You don't need Docker on your own machine: a free host builds it from the repo. On [Render](https://render.com) (free, no card), choose **New → Web Service**, connect the repo, pick **Docker** and the **Free** plan, and add the test login under **Environment**:
+
+| Variable | Value |
+| --- | --- |
+| `Accounts__Demo__Email` | an address for the test login, e.g. `monitor@eatup-demo.test` (it is never mailed) |
+| `Accounts__Demo__Password` | a long random password, e.g. from `openssl rand -hex 16` |
+
+Keep both out of the repo. On every start the demo makes this test account with fresh demo food, and the password follows whatever Render holds, so you can change it there at any time. Caveats:
 
 - It holds demo data only. Data lives in the container, and Render's free plan discards it on every redeploy, restart and wake-up after 15 idle minutes, so the demo begins again with fresh demo data. (A container you restart yourself with `docker restart` keeps its data.)
-- There is no login, so anyone with the address can change the demo. Never put your own food there. The demo never sends notifications, and it looks up at most 30 barcodes a minute.
+- Sign-ups are off (`Accounts__AllowSignUps=false` in the `Dockerfile`), so strangers can't make accounts; only the test login gets in. Never put your own food there. The demo never sends notifications, and it looks up at most 30 barcodes a minute.
 - Name it as a demo (for example `eatup-demo`).
+
+### The hourly demo check
+
+[Checkly](https://www.checklyhq.com) checks the demo every hour with a browser check and emails you when it fails. Its script is `web/e2e/demo-monitor.check.ts`: it signs in as the test login in a step of its own, then expects Baby spinach under "Within 2 days" and Cheddar under "Later". After changing the login on Render, or the script:
+
+1. In Checkly, open **Environment variables** and add `EATUP_DEMO_EMAIL` and `EATUP_DEMO_PASSWORD` with the values from Render, each marked **Secret**, plus `EATUP_DEMO_URL` with the demo's address (not secret).
+2. Open the browser check, replace its script with the contents of `web/e2e/demo-monitor.check.ts`, and click **Run** to see it pass.
+3. Leave the alert channel on your email. A failed sign-in fails the check with a message starting `Sign-in step:`.
 
 ## Let the agent work through the backlog
 

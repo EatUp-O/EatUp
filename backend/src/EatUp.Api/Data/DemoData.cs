@@ -3,13 +3,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EatUp.Api.Data;
 
-/// <summary>Creates the single profile and a fridge full of demo items, with dates relative to today.</summary>
+/// <summary>Fills the current account's fridge with demo items, with dates relative to today.</summary>
 public static class DemoData
 {
-    public static async Task EnsureSeededAsync(EatUpDb db, Catalog catalog, TimeProvider time)
+    public static async Task SeedAsync(EatUpDb db, Catalog catalog, TimeProvider time)
     {
-        if (await db.Profiles.AnyAsync()) return;
-        db.Profiles.Add(new UserProfile { TimeZone = TimeZoneInfo.Local.Id });
+        var profile = await db.Profiles.SingleAsync();
+        profile.TimeZone = TimeZoneInfo.Local.Id;
         await db.SaveChangesAsync();
         await ResetItemsAsync(db, catalog, time);
     }

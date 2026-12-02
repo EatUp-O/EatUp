@@ -11,3 +11,26 @@ export function profileChanges(profile: Profile, browserTimeZone: string, device
     ...(profile.language === null && { language: deviceLanguage }),
   }
 }
+
+export type DeviceProfileSync = {
+  load: () => Promise<Profile>
+  save: (changes: Partial<Profile>) => Promise<Profile>
+  applyLanguage: (language: Language) => void
+  deviceTimeZone: string
+  deviceLanguage: () => Language
+}
+
+/**
+ * Writes this device's settings to the signed-in profile and returns the saved profile, or null when nothing needed
+ * saving or the account changed meanwhile: then nothing read from the old account is written or shown.
+ */
+export async function syncDeviceSettings(sync: DeviceProfileSync, accountChanged: AbortSignal): Promise<Profile | null> {
+  const profile = await sync.load()
+  if (accountChanged.aborted) return null
+  if (profile.language) sync.applyLanguage(profile.language)
+
+  const changes = profileChanges(profile, sync.deviceTimeZone, sync.deviceLanguage())
+  if (Object.keys(changes).length === 0) return null
+  const saved = await sync.save(changes)
+  return accountChanged.aborted ? null : saved
+}

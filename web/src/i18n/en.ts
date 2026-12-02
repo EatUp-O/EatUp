@@ -174,6 +174,29 @@ export const en = {
     language: 'Language',
   },
 
+  auth: {
+    logInTitle: 'Log in',
+    registerTitle: 'Create an account',
+    welcome: 'Keep track of your food and eat it before it goes off.',
+    email: 'Email',
+    password: 'Password',
+    passwordHint: 'At least 8 characters.',
+    logIn: 'Log in',
+    register: 'Create account',
+    toRegister: 'New here? Create an account',
+    toLogIn: 'Already have an account? Log in',
+    or: 'or',
+    wrongPassword: 'Wrong email or password. After 5 wrong tries, wait a few minutes.',
+    signUpsClosed: "New accounts can't be created here.",
+    googleEmailTaken: 'This email already has an account. Log in with its password.',
+    continueAsDemo: 'Continue as the demo account',
+    googleFailed: "Google sign-in didn't work. Try again, or use your email.",
+    retry: 'Try again',
+    account: 'Account',
+    signedInAs: (email: string) => `Signed in as ${email}`,
+    logOut: 'Log out',
+  },
+
   waste: {
     title: 'Your food',
     thisMonth: (month: string) => `In ${month}`,
@@ -248,6 +271,8 @@ export const en = {
     date: "The day must be in the week you're planning.",
     recipeKey: 'That recipe is no longer available.',
     freeText: 'Write at most 200 characters.',
+    email: 'Enter a valid email address. Already have an account with it? Log in instead.',
+    password: 'Use at least 8 characters.',
   } as Record<string, string | undefined>,
 
   daysLeft: (days: number) => {

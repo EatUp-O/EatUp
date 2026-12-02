@@ -2,11 +2,15 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
+import { signedInState } from './e2e/signed-in'
 
 const apiUrl = 'http://localhost:5081'
 const webUrl = 'http://localhost:5174'
 // A fresh database per run, so the test never sees or changes the data `npm run dev` uses.
 const dataDirectory = mkdtempSync(join(tmpdir(), 'eatup-e2e-'))
+
+/** Runs first, so the tests and their API calls are signed in. */
+export const signInProject = { name: 'sign-in', testMatch: 'sign-in.setup.ts' }
 
 export default defineConfig({
   testDir: 'e2e',
@@ -15,7 +19,10 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: { baseURL: webUrl, locale: 'en-GB', trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    signInProject,
+    { name: 'chromium', dependencies: [signInProject.name], use: { ...devices['Desktop Chrome'], storageState: signedInState } },
+  ],
   webServer: [
     {
       command: 'dotnet run --project ../backend/src/EatUp.Api --no-launch-profile',

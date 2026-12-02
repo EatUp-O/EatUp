@@ -1,3 +1,4 @@
+using EatUp.Api.Accounts;
 using EatUp.Api.Data;
 using EatUp.Api.Domain;
 using EatUp.Api.Services;
@@ -52,9 +53,9 @@ public static class Endpoints
 
     public static void MapEatUpApi(this WebApplication app)
     {
-        // No auth in the MVP: require a custom header on writes so other websites can't trigger them
+        // Writes need a custom header as well as the SameSite=Strict cookie, so other websites can't trigger them
         // (a cross-origin request with a custom header needs a CORS preflight, which this API never allows).
-        var api = app.MapGroup("/api").AddEndpointFilter(async (context, next) =>
+        var api = app.MapGroup("/api").RequireAuthorization().AddEndpointFilter(async (context, next) =>
         {
             var request = context.HttpContext.Request;
             return HttpMethods.IsGet(request.Method) || request.Headers.ContainsKey(ClientHeader)
@@ -72,9 +73,10 @@ public static class Endpoints
             }
         });
 
-        api.MapGet("/health", () => new HealthDto("ok"));
+        api.MapGet("/health", () => new HealthDto("ok")).AllowAnonymous();
+        api.MapAuth(app.Environment);
 
-        // Profile (single user in the MVP)
+        // Profile
         api.MapGet("/profile", async (Pantry pantry) => ToDto(await pantry.GetProfileAsync()));
         api.MapPatch("/profile", async (ProfileUpdate input, EatUpDb db) =>
         {
@@ -207,26 +209,22 @@ public static class Endpoints
         api.MapMealPlans();
 
         // Web Push
-        api.MapGet("/push/vapid-public-key", (VapidKeys keys) => new VapidPublicKeyDto(keys.PublicKey));
+        api.MapGet("/push/vapid-public-key", (VapidKeys keys) => new VapidPublicKeyDto(keys.PublicKey)).AllowAnonymous();
 
-        api.MapPost("/push/subscriptions", async (PushSubscriptionInput input, EatUpDb db, TimeProvider time) =>
+        api.MapPost("/push/subscriptions", async (PushSubscriptionInput input, EatUpDb db, CurrentUser currentUser, TimeProvider time) =>
         {
-            var existing = await db.PushSubscriptions.SingleOrDefaultAsync(s => s.Endpoint == input.Endpoint);
-            if (existing is null)
+            if (await HeldByAnotherDeviceAsync(db, input, currentUser.Id!))
+                return Results.Problem("This device address belongs to another subscription.", statusCode: StatusCodes.Status409Conflict);
+
+            // A device that switches accounts moves to the account signed in now.
+            await db.PushSubscriptions.IgnoreQueryFilters().Where(s => s.Endpoint == input.Endpoint).ExecuteDeleteAsync();
+            db.PushSubscriptions.Add(new PushSubscriptionRecord
             {
-                db.PushSubscriptions.Add(new PushSubscriptionRecord
-                {
-                    Endpoint = input.Endpoint, P256dh = input.Keys.P256dh, Auth = input.Keys.Auth, CreatedAt = time.GetUtcNow(),
-                });
-            }
-            else
-            {
-                existing.P256dh = input.Keys.P256dh;
-                existing.Auth = input.Keys.Auth;
-            }
+                Endpoint = input.Endpoint, P256dh = input.Keys.P256dh, Auth = input.Keys.Auth, CreatedAt = time.GetUtcNow(),
+            });
             await db.SaveChangesAsync();
             return Results.NoContent();
-        }).Produces(StatusCodes.Status204NoContent);
+        }).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status409Conflict);
 
         api.MapDelete("/push/subscriptions", async ([FromBody] EndpointInput input, EatUpDb db) =>
         {
@@ -241,7 +239,7 @@ public static class Endpoints
     {
         dev.MapPost("/push/test", async (DailyCheck check) =>
         {
-            var sent = await check.SendToAllAsync(new { title = "EatUp test 🥚", body = "Notifications are working!", url = "/" });
+            var sent = await check.SendToDevicesAsync(new { title = "EatUp test 🥚", body = "Notifications are working!", url = "/" });
             return new PushTestResult(sent);
         });
 
@@ -321,4 +319,9 @@ public static class Endpoints
     }
 
     private static ProfileDto ToDto(UserProfile p) => new(p.Diet, p.Allergens, p.NotificationTime, p.TimeZone, p.NotificationsEnabled, p.Language);
+
+    // Only the browser that holds a subscription knows its keys, so the address alone can't move it to another account.
+    private static Task<bool> HeldByAnotherDeviceAsync(EatUpDb db, PushSubscriptionInput input, string userId) =>
+        db.PushSubscriptions.IgnoreQueryFilters().AnyAsync(s => s.Endpoint == input.Endpoint && s.UserId != userId
+            && (s.P256dh != input.Keys.P256dh || s.Auth != input.Keys.Auth));
 }

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
 using EatUp.Api;
+using EatUp.Api.Accounts;
 using EatUp.Api.Data;
 using EatUp.Api.Domain;
 using EatUp.Api.Services;
@@ -22,6 +23,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 });
 builder.Services.AddDbContext<EatUpDb>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("EatUp") ?? $"Data Source={Path.Combine(dataDir, "eatup.db")}"));
+builder.Services.AddAccounts(builder.Configuration, builder.Environment);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(_ => Catalog.Load(Path.Combine(AppContext.BaseDirectory, "Seed", "catalog.json")));
 builder.Services.AddSingleton(sp => VapidKeyStore.LoadOrCreate(
@@ -47,6 +49,8 @@ var app = builder.Build();
 if (!isGeneratingOpenApiDocument) await PrepareDatabaseAsync(app.Services);
 
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapEatUpApi();
 app.MapWebApp();
 
@@ -57,7 +61,7 @@ static async Task PrepareDatabaseAsync(IServiceProvider services)
     using var scope = services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<EatUpDb>();
     await DatabaseSetup.PrepareAsync(db, scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Database"));
-    await DemoData.EnsureSeededAsync(db, scope.ServiceProvider.GetRequiredService<Catalog>(), scope.ServiceProvider.GetRequiredService<TimeProvider>());
+    await scope.ServiceProvider.GetRequiredService<DemoAccount>().EnsureAsync();
 }
 
 public partial class Program;

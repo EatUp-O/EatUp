@@ -31,6 +31,9 @@ export type WeeklyFeedback = Schemas['WeeklyFeedback']
 export type WeeklyFeedbackKind = Schemas['WeeklyFeedbackKind']
 export type FoodSuggestion = Schemas['FoodSuggestion']
 export type RecipeSummary = Schemas['RecipeSummaryDto']
+export type Account = Schemas['AccountDto']
+export type AuthConfig = Schemas['AuthConfigDto']
+export type Credentials = Schemas['CredentialsInput']
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -73,6 +76,16 @@ const itemPath = (id: number) => ({ params: { path: { id } } })
 const weekPath = (week: string) => ({ params: { path: { week } } })
 
 export const api = {
+  auth: {
+    config: () => unwrap(client.GET('/api/auth/config')),
+    me: () => unwrap(client.GET('/api/auth/me')),
+    register: (credentials: Credentials) => unwrap(client.POST('/api/auth/register', { body: credentials })),
+    logIn: (credentials: Credentials) => unwrap(client.POST('/api/auth/login', { body: credentials })),
+    logOut: (deviceEndpoint: string | null) => unwrap(client.POST('/api/auth/logout', { body: { deviceEndpoint } })),
+    google: (idToken: string) => unwrap(client.POST('/api/auth/google', { body: { idToken } })),
+    demo: () => unwrap(client.POST('/api/auth/demo')),
+  },
+
   items: (status: ItemStatus = 'Active') => unwrap(client.GET('/api/items', { params: { query: { status } } })),
   item: (id: number) => unwrap(client.GET('/api/items/{id}', itemPath(id))),
   createItem: (input: ItemInput) => unwrap(client.POST('/api/items', { body: input })),

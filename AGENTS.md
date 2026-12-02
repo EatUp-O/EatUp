@@ -1,6 +1,6 @@
 # EatUp
 
-Food-waste PWA: track what's in the fridge, get reminded before it expires, get recipes that use it up. React + TypeScript + Vite frontend (`web/`), ASP.NET Core .NET 10 minimal API + EF Core SQLite backend (`backend/`). Single local user, no login.
+Food-waste PWA: track what's in the fridge, get reminded before it expires, get recipes that use it up. React + TypeScript + Vite frontend (`web/`), ASP.NET Core .NET 10 minimal API + EF Core SQLite backend (`backend/`). Accounts with email + password; locally the app signs in as a demo account by itself.
 
 ## Setup and verification
 

@@ -2,6 +2,16 @@
 
 Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). Newest first.
 
+## 2026-12-02 · Accounts (TASK-16) and the demo's test login (TASK-32)
+
+- **Accounts replace the single local user** (2026-11-02), as PLAN.md § 3 describes: ASP.NET Core Identity on the same SQLite database, an HttpOnly, SameSite=Strict cookie, always Secure outside local development (no forwarded-header trust needed behind Render's HTTPS), 401 instead of a redirect, and the `X-EatUp` header still required on writes. Passwords need 8 characters and nothing else (NIST SP 800-63B); 5 wrong tries lock an account for 5 minutes.
+- **Deviation: own small `/api/auth` endpoints instead of `MapIdentityApi`** (config, me, register, login, logout, google, demo). `MapIdentityApi` adds about a dozen endpoints the app doesn't use (refresh tokens, 2FA, email confirmation) and can't turn sign-ups off, which the public demo needs.
+- **Every row belongs to an account.** Items, profile, shopping, consume history, push subscriptions and meal plans carry a `UserId`; EF Core query filters show each request only its own account's rows, and new rows get the signed-in account. Raw SQL (the meal-plan upsert) passes the account itself, and a week is unique per account. A push endpoint belongs to the account that subscribed it last; logging out takes the device off the account in the same request. Tabs follow each other's log-ins and log-outs (BroadcastChannel, and a re-check on focus), and drop data cached for another account. The daily reminder runs per account.
+- **No foreign key from data to `AspNetUsers`**: rows saved before accounts have an empty owner until an account claims them, which a foreign key would refuse. Accounts are never deleted, so no row is orphaned.
+- **Old data moves to the demo account only** (product owner, 2026-11-30). Without a configured demo account it stays owner-less and hidden until one is configured (an account that becomes the demo later takes the old profile's settings, and demo food if it never had any), so a stranger's first sign-up can never inherit it. Locally the demo account (`appsettings.Development.json`) has no password: the app signs in as it by itself until the user logs out, and the login page offers "Continue as the demo account" (`/api/auth/demo`, mapped only in Development). The demo deploy gets its login from Render's environment, never from the repo, keeps the password the host sets (a new one is checked before the old one goes), and has sign-ups off. A host with sign-ups off and no account anyone could use, or with only half the demo login, refuses to start.
+- **Google sign-in is optional and off by default** (an external service, confirmed 2026-11-30): it appears only with `Accounts:GoogleClientId`. The web app loads Google's script directly instead of `@react-oauth/google`, one dependency fewer. A Google login opens an account with the same email only when that email is confirmed (made through Google, or the demo); an account made with a typed email answers 409, so someone who registered another person's address can't end up sharing their account.
+- **The Checkly script lives in the repo** (`web/e2e/demo-monitor.check.ts`) so it is reviewed like code; Checkly holds a copy, and the product owner pastes it in when it changes.
+
 ## 2026-12-02 · Agent monitor and phone alerts via ntfy.sh
 
 - **ntfy.sh is an optional external service, off by default**, approved by the product owner on 2026-12-02 under AGENTS.md rule 5. It is free, needs no account or card, and is used only by the developer tooling in `scripts/agent-monitor/`, never by the app. Nothing is sent unless `EATUP_NTFY_TOPIC` is set in the developer's own environment; the topic is a secret and is never committed.
@@ -20,7 +30,7 @@ Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). New
 
 - **Deviation from PLAN.md ("no hosting", "no new infrastructure")**: a demo of this hobby project, with test data only, on Render's free plan (no card), with the Dockerfile it needs; it gives the Qodo hackathon's Day 20 synthetic monitoring check a running deployment. PLAN.md § 0, § 8 and § 9 now name it as the one exception. Section 0 already allows a free host that wipes data; the app still runs fully locally, and nothing local needs Docker.
 - **One container serves the web app and the API**: the API serves the built web app from its web root and sends client routes to `index.html`, while an unknown `/api` path stays a 404. Under `npm run dev` the web root is empty, so nothing changes there.
-- **Demo data only, wiped by Render**: the database lives in the container, and Render's free plan discards the filesystem on every redeploy, restart and idle spin-down, so the demo starts again with fresh demo data. A container restarted with `docker restart` keeps its data. The API has no login, so the demo is public and editable; that is accepted for test data.
+- **Demo data only, wiped by Render**: the database lives in the container, and Render's free plan discards the filesystem on every redeploy, restart and idle spin-down, so the demo starts again with fresh demo data. A container restarted with `docker restart` keeps its data. The API has no login, so the demo is public and editable; that is accepted for test data. *(Since 2026-12-02 the demo has a test login from the host and no sign-ups.)*
 - **The public demo sends no notifications** (`Push__EnableDailyJob=false` in the Dockerfile): anyone could register a push endpoint, and the daily job would send to all of them.
 - **Barcode lookups are limited to 30 a minute for the whole app**, locally too: each lookup calls Open Food Facts, which allows 100 product reads a minute, and on the public demo anyone could send them. One window for everyone, because behind a host's proxy every caller looks the same.
 
@@ -45,7 +55,7 @@ The UI now follows the "EatUp" design canvas (ink outlines, hard shadows, pastel
 
 The product owner asked for a "simple short version" of the MVP **without login**. Compared with the plan:
 
-- **No accounts or login.** A single implicit local user: one `UserProfile` row (Id = 1) and no `UserId` on items. Adding accounts later means adding Identity plus a `UserId` column and scoping every query.
+- **No accounts or login.** A single implicit local user: one `UserProfile` row (Id = 1) and no `UserId` on items. Adding accounts later means adding Identity plus a `UserId` column and scoping every query. *(Done on 2026-12-02, TASK-16.)*
 - **One backend project** (`EatUp.Api`) instead of Api/Core/Infrastructure. Pure domain rules sit in `Domain/` with no EF or HTTP dependencies, so they can move to their own project later.
 - **`EnsureCreated` instead of EF migrations.** After changing the model, delete `backend/data/`. Switch to migrations before there's data worth keeping. *(Replaced by migrations on 2026-11-05.)*
 - **Catalogue is a JSON file loaded into memory** (`Seed/catalog.json`), not database tables. Recipes and ingredients are read-only for now.
@@ -58,7 +68,7 @@ The product owner asked for a "simple short version" of the MVP **without login*
 
 ## 2026-11-03 · Fixes from the PR #1 code review
 
-- **Writes need an `X-EatUp` header.** With no login, this stops other websites from triggering POST/PUT/DELETE on the local API (a custom header forces a CORS preflight, which the API never allows). `web/src/api.ts` always sends it.
+- **Writes need an `X-EatUp` header.** With no login (kept with accounts since 2026-12-02, next to the SameSite=Strict cookie), this stops other websites from triggering POST/PUT/DELETE on the local API (a custom header forces a CORS preflight, which the API never allows). `web/src/api.ts` always sends it.
 - **Profile updates are `PATCH /api/profile` with only the changed fields**, so overlapping edits and the time-zone sync can't overwrite each other.
 - **The daily reminder only counts as sent once a device received it.** Failed pushes keep their subscription; 401/403/404/410 remove it.
 - **Flexitarians still get one meat/fish idea** when nothing plant-based fits.
