@@ -14,7 +14,15 @@ Food-waste PWA: track what's in the fridge, get reminded before it expires, get 
 - The project skills live in `.claude/skills/`. The Qodo skills (`qodo-review`, `qodo-review-resolver`, `qodo-codebase-wisdom`) are not in the repo: Qodo installs them per user in `~/.claude/skills/<name>/SKILL.md`, next to its CLI at `~/.qodo/bin/qodo`. Claude Code lists both sets as skills; an agent that doesn't load Claude Code skills reads that `SKILL.md` and follows it.
 - If a Qodo skill or the CLI is missing, don't skip the review: installing or logging in to Qodo is the user's step (`qodo agents install --agent claude-code`), so ask them and report the task NOT DONE under rule 7. `qodo agents status` reports Claude Code as not set up even when the skills are present, so check the files instead.
 - Arnica is a GitHub App; its findings arrive as PR review comments, with nothing to install.
-- Git Bash turns an argument starting with `/` into a Windows path, so post slash commands (`/agentic_review`, `/agent continue`) as `MSYS_NO_PATHCONV=1 gh pr comment <n> --body "/agentic_review"` and read the comment back.
+
+## macOS and Windows
+
+The project is built on both, in zsh on macOS and Git Bash on Windows. Your environment states the platform (`darwin` or `win32`); use the matching line wherever a step differs, and write new commands in skills and scripts so they run in both shells.
+
+- Tools: `GETTING_STARTED.md` § Install the tools has one install command per platform.
+- Temp folder: `"${TMPDIR:-$TEMP}"`, never `$TEMP` or `/tmp` alone.
+- Windows (Git Bash) only: Git Bash turns an argument starting with `/` into a Windows path, so post slash commands (`/agentic_review`, `/agent continue`) as `MSYS_NO_PATHCONV=1 gh pr comment <n> --body "/agentic_review"` and read the comment back. On macOS, post them as they are.
+- Both: paths are case-insensitive by default, so `backend/src/EatUp.Api/Data/` (source) and a lowercase `data` folder would be the same folder; runtime files belong in `backend/data/`, never in a `data` folder inside the API project.
 
 ## Picking up work
 
@@ -74,4 +82,3 @@ Food-waste PWA: track what's in the fridge, get reminded before it expires, get 
 - After changing an endpoint or DTO in `Endpoints.cs`, run `npm run gen:api` and commit the regenerated `web/openapi.json` and `web/src/api-schema.d.ts`; never edit those by hand. Give an endpoint returning `IResult` a `.Produces<T>()` so its response type is generated. API writes need the `X-EatUp` header (`api.ts` sends it).
 - After changing the EF model, add a migration (`dotnet ef migrations add <Name> --project backend/src/EatUp.Api --output-dir Data/Migrations`); never make users delete their database. The `Migrations_match_the_model` test fails until you do.
 - UI text goes in all three dictionaries in `web/src/i18n/` (`en.ts` defines the keys); components read it through `web/src/strings.ts`. New or changed `nb.ts` and `fi.ts` text goes through the `norwegian-copywriter` and `finnish-copywriter` skills before the local review; the user still reviews it.
-- On Windows, paths are case-insensitive: `backend/src/EatUp.Api/Data/` (source) is not `backend/data/` (runtime files); don't create a lowercase `data` folder inside the API project.

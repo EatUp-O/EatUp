@@ -2,12 +2,35 @@
 
 Everything in EatUp runs on your own machine. No hosting, no paid services and no credit card needed (see [PLAN.md § 0](PLAN.md#0-guiding-principle-local-first-zero-cost)).
 
-## Prerequisites
+## Install the tools
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Node.js](https://nodejs.org/) (current LTS) and npm
-- Chrome or Edge (best support for installing PWAs and Web Push on desktop)
-- Optional: [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), for testing on a real phone
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org/) (current LTS) with npm, and Chrome or Edge (best support for installing PWAs and Web Push on desktop). Working with the agents also needs Git, the GitHub CLI `gh` and the Backlog.md CLI `backlog`.
+
+**macOS**, with [Homebrew](https://brew.sh), in the repo folder:
+
+```sh
+brew bundle
+```
+
+**Windows**, in PowerShell:
+
+```powershell
+winget install --id Git.Git
+winget install --id OpenJS.NodeJS.LTS
+winget install --id Microsoft.DotNet.SDK.10
+winget install --id GitHub.cli
+```
+
+**Both**, in a new terminal afterwards:
+
+```sh
+npm install -g backlog.md
+gh auth login
+```
+
+Qodo's review skills and CLI install per user, outside the repo (see `AGENTS.md` § Tools outside the repo).
+
+Optional: [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), for testing on a real phone.
 
 ## Run it
 

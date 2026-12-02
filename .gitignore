@@ -24,3 +24,6 @@ backend/data/
 web/test-results/
 web/playwright-report/
 web/flow-walk-results/
+
+# Claude Code agent worktrees
+.claude/worktrees/
