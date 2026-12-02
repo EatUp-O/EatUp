@@ -4,16 +4,16 @@ import { pathToFileURL } from 'node:url'
 const LOOP_COMMAND = '/loop 15m /agent-run'
 
 export function readyTaskCount(run = runBacklog) {
-  const result = run(['task', 'list', '--status', 'To Do', '--labels', 'ready-for-agent', '--ready', '--json'])
+  const result = run(['task', 'list', '--labels', 'ready-for-agent', '--ready', '--json'])
   if (result.status !== 0) return undefined
   try {
-    return JSON.parse(result.stdout).tasks.length
+    return JSON.parse(result.stdout).tasks.filter((task) => task.status === 'To Do').length
   } catch {
     return undefined
   }
 }
 
-// backlog is an npm .cmd shim on Windows, which only starts through a shell.
+// backlog is an npm .cmd shim on Windows, which only starts through a shell; so no argument may contain a space.
 function runBacklog(args) {
   return spawnSync('backlog', args, { encoding: 'utf8', timeout: 8000, shell: process.platform === 'win32' })
 }
