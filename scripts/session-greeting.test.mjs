@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { greeting, readyTaskCount } from './session-greeting.mjs'
+import { OPENERS, greeting, readyTaskCount } from './session-greeting.mjs'
 
 describe('readyTaskCount', () => {
   it('counts the ready tasks still to do', () => {
@@ -24,16 +24,21 @@ describe('readyTaskCount', () => {
 })
 
 describe('greeting', () => {
-  it('says hello, how many tasks are ready and how to start the loop', () => {
-    const text = greeting(3)
-    assert.match(text, /Hello! What do you want to do today\?/)
-    assert.match(text, /3 tasks are marked ready-for-agent/)
-    assert.match(text, /\/loop 15m \/agent-run/)
+  it('opens with a hello, then how many tasks are ready and how to start the loop', () => {
+    const [opener, ready, loop] = greeting(3, () => 0).split('\n')
+    assert.equal(opener, OPENERS[0])
+    assert.match(ready, /3 orders are on the rail, prepped and ready-for-agent/)
+    assert.match(loop, /\/loop 15m \/agent-run/)
+  })
+
+  it('picks every opener somewhere in the random range', () => {
+    const openers = [0, 0.3, 0.6, 0.99].map((value) => greeting(1, () => value).split('\n')[0])
+    assert.deepEqual(openers, OPENERS)
   })
 
   it('uses the singular for one task and says when there are none', () => {
-    assert.match(greeting(1), /1 task is marked/)
-    assert.match(greeting(0), /No tasks are marked/)
+    assert.match(greeting(1), /1 order is on the rail/)
+    assert.match(greeting(0), /No orders on the rail/)
   })
 
   it('says when the tasks could not be counted', () => {

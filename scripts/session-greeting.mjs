@@ -18,19 +18,26 @@ function runBacklog(args) {
   return spawnSync('backlog', args, { encoding: 'utf8', timeout: 8000, shell: process.platform === 'win32' })
 }
 
-export function greeting(readyCount) {
+export const OPENERS = [
+  "🍳 Hei, chef! The kitchen's open. What are we cooking today?",
+  "🥑 Look who's here! Something tasty to build today?",
+  "🧑‍🍳 Aprons on! What's on today's menu?",
+  "🥕 You're back! The fridge missed you. What shall we make?",
+]
+
+export function greeting(readyCount, random = Math.random) {
   return [
-    '👋 Hello! What do you want to do today?',
+    OPENERS[Math.floor(random() * OPENERS.length)],
     readyLine(readyCount),
-    `To let the agent work through them, type: ${LOOP_COMMAND} (keep this session open, in auto mode).`,
+    `🔁 Want the sous-chef to cook through them? Type ${LOOP_COMMAND} (in auto mode, and keep this session open).`,
   ].join('\n')
 }
 
 function readyLine(readyCount) {
-  if (readyCount === undefined) return "I couldn't count the ready tasks: is the backlog CLI installed?"
-  if (readyCount === 0) return 'No tasks are marked ready-for-agent right now.'
-  if (readyCount === 1) return '1 task is marked ready-for-agent.'
-  return `${readyCount} tasks are marked ready-for-agent.`
+  if (readyCount === undefined) return "🤔 I couldn't count the orders: is the backlog CLI installed?"
+  if (readyCount === 0) return '🧾 No orders on the rail right now: time to write some tickets?'
+  if (readyCount === 1) return '📋 1 order is on the rail, prepped and ready-for-agent.'
+  return `📋 ${readyCount} orders are on the rail, prepped and ready-for-agent.`
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
