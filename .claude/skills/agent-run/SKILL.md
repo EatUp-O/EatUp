@@ -38,7 +38,7 @@ None listed: print `IDLE` and stop. Otherwise take the first one, call it TASK-N
 4. Implement against the acceptance criteria and the AGENTS.md rules (domain rules test-first, UI text in all three `web/src/i18n` dictionaries). New or changed Norwegian and Finnish text then goes through the `norwegian-copywriter` and `finnish-copywriter` skills, each in its own agent; their report tables go into the PR description for the user.
 5. Run the checks (below). On failure, fix and rerun; after 2 failed fix attempts, go to **Blocked**.
 6. Review before committing with the `qodo-review` skill: all uncommitted work (staged, unstaged and untracked), with the acceptance criteria and your decisions as context. Apply AGENTS.md rule 7 as a review round does (section 3, steps 5–8): plan, fix the valid High and Medium findings test-first, then rerun the checks and the review. Go to **Blocked** after 3 local rounds, after a round without progress, or on a disputed High or Medium finding. Low findings go into the PR description for the user.
-7. Read `backlog instructions task-finalization`; check off each acceptance criterion only with evidence (a test name or command output), add implementation notes. Leave the task In Progress until **Ready**.
+7. Read `backlog instructions task-finalization`; check off each acceptance criterion only with evidence (a test name or command output), add implementation notes. Leave the task In Progress until **Ready**. If a criterion says another task ships in this PR (TASK-32 with TASK-16), finish that task the same way here and in **Ready**, and name both in the PR's `Backlog:` line.
 8. Commit, push, and open the PR:
    `gh pr create --base main --title "<task title>" --body "<what changed, AC checklist with evidence, local review result, 'Backlog: TASK-N'>"`.
 9. Print `PR_OPENED: #n` and stop. Qodo needs a few minutes.
@@ -74,7 +74,7 @@ npm run typecheck
 npm test
 ```
 
-If `dotnet test` fails on locked files (the dev server is running), rerun the backend part with `dotnet test backend --artifacts-path "$TEMP/claude/eatup-artifacts"`. Then re-read each acceptance criterion and confirm it holds.
+If `dotnet test` fails on locked files (the dev server is running), rerun the backend part with `dotnet test backend --artifacts-path "${TMPDIR:-$TEMP}/eatup-artifacts"`. Then re-read each acceptance criterion and confirm it holds.
 
 ## Ready
 
