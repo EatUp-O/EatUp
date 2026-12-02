@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { KITCHEN_URL } from './agent-monitor/open-kitchen.mjs'
 
 const LOOP_COMMAND = '/loop 15m /agent-run'
 
@@ -30,6 +31,8 @@ export function greeting(readyCount, random = Math.random) {
     OPENERS[Math.floor(random() * OPENERS.length)],
     readyLine(readyCount),
     `🔁 Want the sous-chef to cook through them? Type ${LOOP_COMMAND} (in auto mode, and keep this session open).`,
+    `🍽️ See who's cooking and who needs you: ${KITCHEN_URL}`,
+    '📱 Leaving the desk? Turn on Remote Control and push in /config to answer from the Claude app (see README).',
   ].join('\n')
 }
 

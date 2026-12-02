@@ -24,11 +24,13 @@ describe('readyTaskCount', () => {
 })
 
 describe('greeting', () => {
-  it('opens with a hello, then how many tasks are ready and how to start the loop', () => {
-    const [opener, ready, loop] = greeting(3, () => 0).split('\n')
+  it('opens with a hello, then the ready tasks, the loop, the kitchen and the phone tip', () => {
+    const [opener, ready, loop, kitchen, phone] = greeting(3, () => 0).split('\n')
     assert.equal(opener, OPENERS[0])
     assert.match(ready, /3 orders are on the rail, prepped and ready-for-agent/)
     assert.match(loop, /\/loop 15m \/agent-run/)
+    assert.match(kitchen, /http:\/\/localhost:5090/)
+    assert.match(phone, /Remote Control/)
   })
 
   it('picks every opener somewhere in the random range', () => {
