@@ -4,7 +4,7 @@ title: 'Add accounts: email + password, optional Google sign-in'
 status: To Do
 assignee: []
 created_date: '2026-11-05T13:02:00Z'
-updated_date: '2026-11-30T15:40:00Z'
+updated_date: '2026-12-02T15:46:51Z'
 labels:
   - backend
   - frontend
@@ -20,7 +20,7 @@ ordinal: 13450
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The MVP has a single implicit local user (docs/decisions.md 2026-11-02). Households and any shared use need accounts. PLAN.md § 3 and phase 1 describe the target: ASP.NET Core Identity with HttpOnly SameSite=Strict cookies, optional Google sign-in behind `IGoogleTokenValidator`. Confirm with the product owner before starting, since it changes the zero-setup local experience.
+The MVP has a single implicit local user (docs/decisions.md 2026-11-02). Households and any shared use need accounts. PLAN.md § 3 and phase 1 describe the target: ASP.NET Core Identity with HttpOnly SameSite=Strict cookies, optional Google sign-in behind `IGoogleTokenValidator`. The product owner confirmed the approach on 2026-11-30 (see Implementation Notes), so no further confirmation is needed before starting. TASK-32 ships in the same PR (AC #5): finish and set it Done there too.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
