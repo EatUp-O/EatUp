@@ -28,13 +28,18 @@ git switch main && git pull --ff-only
 backlog task list --status "To Do" --labels ready-for-agent --ready --sort ordinal --plain
 ```
 
-None listed: print `IDLE` and stop. Otherwise take the first one, call it TASK-N.
+None listed: print `IDLE` and stop. Otherwise go through them in order, changing nothing yet, and take the first one that isn't blocked by an open PR (AGENTS.md rule 8):
+
+1. Check the ticket with the `qodo-codebase-wisdom` skill: how the code its acceptance criteria touch works today, which files the change will touch, and whether the ticket's assumptions hold.
+2. List the files open PRs change: `gh pr list --state open --json number,files`. If one of the ticket's files is among them, note `TASK-X waits for #m` and go to the next ticket.
+
+Call the first unblocked one TASK-N, and keep what the check found for your plan. All blocked: print `WAITING_PR:` with the notes and stop. A blocked ticket stays as it is, so a later pass picks it up once its PR has merged.
 
 ## 2. Implement
 
 1. `git switch -c agent/task-N-<short-slug>`.
 2. Read `AGENTS.md`, `backlog task view TASK-N --plain`, and `backlog instructions task-execution`. Follow that guide: set In Progress, assign `@claude`, remove the `ready-for-agent` label.
-3. Check the ticket with the `qodo-codebase-wisdom` skill: how the code the acceptance criteria touch works today, and whether the ticket's assumptions hold. If a criterion contradicts the code or its history, go to **Blocked** with the evidence and the question. Otherwise record your plan, citing what you found. Then apply AGENTS.md rule 8 to the files the plan touches: if an open PR changes one, undo this pass (TASK-N back to To Do with `ready-for-agent`, unassigned, plus a Backlog note naming the PR), switch to `main`, delete the branch, print `WAITING_PR: #m blocks TASK-N` and stop.
+3. If a criterion contradicts the code or its history (from the check in step 1), go to **Blocked** with the evidence and the question. Otherwise record your plan, citing what you found.
 4. Implement against the acceptance criteria and the AGENTS.md rules (domain rules test-first, UI text in all three `web/src/i18n` dictionaries). New or changed Norwegian and Finnish text then goes through the `norwegian-copywriter` and `finnish-copywriter` skills, each in its own agent; their report tables go into the PR description for the user.
 5. Run the checks (below). On failure, fix and rerun; after 2 failed fix attempts, go to **Blocked**.
 6. Review before committing with the `qodo-review` skill: all uncommitted work (staged, unstaged and untracked), with the acceptance criteria and your decisions as context. Apply AGENTS.md rule 7 as a review round does (section 3, steps 5–8): plan, fix the valid High and Medium findings test-first, then rerun the checks and the review. Go to **Blocked** after 3 local rounds, after a round without progress, or on a disputed High or Medium finding. Low findings go into the PR description for the user.
