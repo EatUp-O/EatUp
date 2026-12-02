@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent kitchen</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f4ff;
+    --card: #ffffff;
+    --ink: #1d1b2a;
+    --muted: #6b6880;
+    --line: #1d1b2a;
+    --cooking: #ffd9a8;
+    --prepping: #d9f2d0;
+    --ringing: #ffb3b3;
+    --napping: #dcd8f0;
+    --plated: #cfe7ff;
+    --shadow: 3px 3px 0 var(--line);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16141f;
+      --card: #221f2e;
+      --ink: #f1eefa;
+      --muted: #a29fb8;
+      --line: #f1eefa;
+      --cooking: #7a4a12;
+      --prepping: #2f5a2a;
+      --ringing: #7d2323;
+      --napping: #3b3758;
+      --plated: #1f4466;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  .summary { color: var(--muted); margin: 0 0 16px; }
+  .kitchen { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .station {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 12px;
+    min-width: 0;
+  }
+  .cook { display: flex; gap: 10px; align-items: center; }
+  .avatar {
+    flex: none;
+    width: 58px; height: 58px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 30px;
+    position: relative;
+  }
+  .avatar .prop { position: absolute; right: -8px; bottom: -6px; font-size: 22px; }
+  .small .avatar { width: 40px; height: 40px; font-size: 20px; }
+  .small .avatar .prop { font-size: 15px; right: -6px; bottom: -4px; }
+  .who { font-weight: 700; overflow-wrap: anywhere; }
+  .what { color: var(--muted); overflow-wrap: anywhere; }
+  .cooking .avatar { background: var(--cooking); }
+  .prepping .avatar { background: var(--prepping); }
+  .ringing .avatar { background: var(--ringing); }
+  .napping .avatar { background: var(--napping); }
+  .plated .avatar { background: var(--plated); }
+  .station.ringing { animation: pulse 1.2s ease-in-out infinite; }
+  .cooking .prop { animation: sizzle 0.4s ease-in-out infinite alternate; }
+  .prepping .prop { animation: chop 0.5s ease-in-out infinite alternate; }
+  .ringing .prop { animation: ring 0.6s ease-in-out infinite; }
+  .napping .prop { animation: float 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--ringing); } }
+  @keyframes sizzle { to { transform: translateY(-3px) rotate(6deg); } }
+  @keyframes chop { to { transform: rotate(-25deg); } }
+  @keyframes ring { 25% { transform: rotate(18deg); } 75% { transform: rotate(-18deg); } }
+  @keyframes float { 50% { transform: translateY(-6px); opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  .sous { margin: 10px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--muted); display: grid; gap: 8px; }
+  .meta { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; border: 2px dashed var(--muted); border-radius: 14px; }
+  .shelf { display: grid; gap: 8px; }
+  .pr { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; overflow-wrap: anywhere; }
+  .pr a { color: inherit; font-weight: 700; }
+  .label { display: inline-block; font-size: 0.8rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin: 4px 4px 0 0; }
+  .label.agent-ready { background: var(--prepping); }
+  .label.agent-blocked { background: var(--ringing); }
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 0.9rem; }
+  .timeline li { display: grid; grid-template-columns: 4.5em 1fr; gap: 8px; }
+  .timeline time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .timeline span { overflow-wrap: anywhere; }
+  .columns { display: grid; gap: 0 24px; grid-template-columns: 1fr; }
+  @media (min-width: 800px) { .columns { grid-template-columns: 1fr 2fr; } }
+  .offline { color: var(--ringing); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🍳 Agent kitchen</h1>
+  <p class="summary" id="summary">Lighting the stove…</p>
+  <section class="kitchen" id="kitchen" aria-live="polite"></section>
+  <div class="columns">
+    <section>
+      <h2>Pass (agent PRs)</h2>
+      <div class="shelf" id="shelf"></div>
+    </section>
+    <section>
+      <h2>Recent orders</h2>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+  </div>
+</main>
+<script>
+  const POLL_MS = 2000
+  const LOOKS = {
+    cooking: { face: '🧑‍🍳', prop: '🍳', say: (agent) => `cooking with ${agent.tool ?? 'a tool'}` },
+    prepping: { face: '🧑‍🍳', prop: '🔪', say: () => 'thinking it over' },
+    ringing: { face: '🙋', prop: '🛎️', say: (agent) => agent.notice ?? 'your turn' },
+    napping: { face: '😴', prop: '💤', say: () => 'napping' },
+    plated: { face: '😊', prop: '🍽️', say: () => 'plated, ready for you' },
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text !== undefined) node.textContent = text
+    return node
+  }
+
+  function ago(ms, nowMs) {
+    const seconds = Math.max(0, Math.round((nowMs - ms) / 1000))
+    if (seconds < 60) return `${seconds}s`
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m`
+    return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`
+  }
+
+  function nameOf(agent) {
+    if (agent.kind === 'subagent') return agent.agentType ?? 'sous-chef'
+    return agent.task ?? agent.branch ?? agent.project ?? agent.sessionId.slice(0, 8)
+  }
+
+  function cookRow(agent, nowMs) {
+    const look = LOOKS[agent.state] ?? LOOKS.napping
+    const row = el('div', `cook ${agent.state}`)
+    const avatar = el('div', 'avatar', look.face)
+    avatar.append(el('span', 'prop', look.prop))
+    avatar.setAttribute('aria-hidden', 'true')
+    const text = el('div')
+    text.append(el('div', 'who', nameOf(agent)), el('div', 'what', `${look.say(agent)} · ${ago(agent.sinceMs, nowMs)}`))
+    row.append(avatar, text)
+    return row
+  }
+
+  function station(session, nowMs) {
+    const card = el('article', `station ${session.state}`)
+    card.append(cookRow(session, nowMs))
+    const where = [session.task && session.branch, session.project].filter(Boolean).join(' · ')
+    if (where) card.append(el('div', 'meta', where))
+    if (session.subagents.length > 0) card.append(sousChefs(session.subagents, nowMs))
+    return card
+  }
+
+  function sousChefs(subagents, nowMs) {
+    const list = el('div', 'sous')
+    for (const subagent of subagents) {
+      const row = cookRow(subagent, nowMs)
+      row.classList.add('small')
+      list.append(row)
+    }
+    return list
+  }
+
+  function renderKitchen(agents, nowMs) {
+    const kitchen = document.getElementById('kitchen')
+    if (agents.length === 0) return kitchen.replaceChildren(el('div', 'empty', 'The kitchen is quiet. Start a Claude Code session in this repo.'))
+    kitchen.replaceChildren(...agents.map((agent) => station(agent, nowMs)))
+  }
+
+  function renderSummary(agents) {
+    const everyone = agents.flatMap((agent) => [agent, ...agent.subagents])
+    const count = (state) => everyone.filter((agent) => agent.state === state).length
+    const waiting = count('ringing')
+    const summary = document.getElementById('summary')
+    summary.className = 'summary'
+    summary.textContent = `${agents.length} sessions · ${count('cooking')} cooking · ${waiting} waiting for you · ${count('plated')} plated`
+    document.title = waiting > 0 ? `(${waiting}) 🛎️ Agent kitchen` : 'Agent kitchen'
+  }
+
+  function renderShelf(pullRequests) {
+    const shelf = document.getElementById('shelf')
+    if (pullRequests.length === 0) return shelf.replaceChildren(el('div', 'meta', 'No open agent PRs (or gh is not available).'))
+    shelf.replaceChildren(...pullRequests.map(pullRequestCard))
+  }
+
+  function pullRequestCard(pr) {
+    const card = el('div', 'pr')
+    const link = el('a', '', `#${pr.number} ${pr.title}`)
+    link.href = pr.url
+    link.target = '_blank'
+    link.rel = 'noopener'
+    card.append(link, el('div', 'meta', pr.branch))
+    if (pr.draft) card.append(el('span', 'label', 'draft'))
+    for (const label of pr.labels) card.append(el('span', `label ${label}`, label))
+    return card
+  }
+
+  function renderTimeline(timeline) {
+    const items = timeline.map((entry) => {
+      const item = el('li')
+      const time = el('time', '', new Date(entry.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+      time.dateTime = entry.t
+      item.append(time, el('span', '', `${entry.who} ${entry.text}`))
+      return item
+    })
+    document.getElementById('timeline').replaceChildren(...items)
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/state', { cache: 'no-store' })
+      const state = await response.json()
+      renderSummary(state.agents)
+      renderKitchen(state.agents, state.now)
+      renderShelf(state.pullRequests)
+      renderTimeline(state.timeline)
+    } catch {
+      const summary = document.getElementById('summary')
+      summary.textContent = 'Lost the kitchen. Is `npm run agents` still running?'
+      summary.className = 'summary offline'
+    }
+  }
+
+  refresh()
+  setInterval(refresh, POLL_MS)
+</script>
+</body>
+</html>

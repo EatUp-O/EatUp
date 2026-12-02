@@ -135,3 +135,16 @@ The loop runs only while that session stays open, and each pass does one step: p
 | `web/src/strings.ts` | All UI text |
 
 See [PLAN.md](PLAN.md) for the roadmap and `docs/decisions.md` for decisions made along the way.
+
+## Watching the agents
+
+`npm run agents` opens a small kitchen on <http://localhost:5090>: every Claude Code session in this repo, and each of its subagents, is a cook. Cooking means running a tool, a ringing bell means it is waiting for you, napping means idle and plated means finished. It also shows the task from each branch name, recent events and, when `gh` is installed and logged in, the open agent PRs and their labels. The hooks in `.claude/settings.json` write the events to `~/.eatup-agents/events.jsonl` (names only, never file contents or commands); delete that folder to clear it.
+
+When an agent needs you, or `/agent-run` reaches Ready or Blocked, you get a desktop notification. To get it on your phone too:
+
+1. Install the free **ntfy** app (iOS or Android) and subscribe to a long random topic, e.g. `eatup-` followed by 20 random letters. Anyone who knows the topic can read it, so treat it as a secret and never commit it.
+2. Set it in your shell profile and restart the terminal and Claude Code:
+   - macOS: add `export EATUP_NTFY_TOPIC=your-topic` to `~/.zshrc`.
+   - Windows: run `setx EATUP_NTFY_TOPIC your-topic` once.
+
+Without `EATUP_NTFY_TOPIC` nothing leaves your computer.

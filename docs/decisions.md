@@ -2,6 +2,11 @@
 
 Short log of decisions and deliberate deviations from [PLAN.md](../PLAN.md). Newest first.
 
+## 2026-12-02 · Agent monitor and phone alerts via ntfy.sh
+
+- **ntfy.sh is an optional external service, off by default**, approved by the product owner on 2026-12-02 under AGENTS.md rule 5. It is free, needs no account or card, and is used only by the developer tooling in `scripts/agent-monitor/`, never by the app. Nothing is sent unless `EATUP_NTFY_TOPIC` is set in the developer's own environment; the topic is a secret and is never committed.
+- **What is sent**: a title (task or branch), a short message (a fixed text per notification type, or the agent-run result) and the PR link. Hook events stay on the developer's machine in `~/.eatup-agents/` and hold names only, never prompts, notification texts, commands, tool output or file contents. The same alert repeats at most once a minute.
+
 ## 2026-11-30 · Weekly health feedback rules (TASK-13.3)
 
 - **Only recipe meals are judged for nutrition.** Free text and recipes that have left the catalogue have no nutrition tags, so they never trigger the omega-3, protein or red-meat feedback, and a day with a free-text meal never counts as low on protein.

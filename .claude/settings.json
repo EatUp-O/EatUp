@@ -1,11 +1,14 @@
 {
   "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/session-greeting.mjs\"", "timeout": 10 }]
-      }
-    ]
+    "SessionStart": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}, {"matcher": "startup", "hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/session-greeting.mjs\"", "timeout": 10}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "PreToolUse": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "PostToolUse": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "Notification": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "SubagentStart": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "SubagentStop": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-monitor/hook.mjs\"", "async": true, "timeout": 10}]}]
   },
   "permissions": {
     "allow": [
