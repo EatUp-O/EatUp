@@ -1,14 +1,14 @@
 ---
 id: TASK-16
 title: 'Add accounts: email + password, optional Google sign-in'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-05T13:02:00Z'
-updated_date: '2026-12-02T15:46:51Z'
+updated_date: '2026-12-02T18:39:14Z'
 labels:
   - backend
   - frontend
-  - ready-for-agent
 milestone: m-4
 dependencies:
   - TASK-4
@@ -31,6 +31,18 @@ The MVP has a single implicit local user (docs/decisions.md 2026-11-02). Househo
 - [ ] #4 GETTING_STARTED.md documents the demo login; decisions are logged
 - [ ] #5 The hourly demo monitor keeps passing: TASK-32 ships together with this change, since the kitchen moves behind the login page
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Backend accounts with ASP.NET Core Identity (IdentityDbContext on EatUpDb; HttpOnly SameSite=Strict cookie, 401/403 instead of redirects). Own small /api/auth endpoints (config, me, register, login, logout, google, demo) instead of MapIdentityApi, so sign-ups can be turned off (TASK-32 AC5) and the surface stays small; logged in docs/decisions.md.
+2. Per-user data: UserId on items, profile, shopping, consume events, push subscriptions and meal plans; EF global query filters on a scoped CurrentUser, stamped on insert; the raw SQL (meal plan upsert, waste stats) and unique indexes (week, push endpoint) become per user. Every /api route except health, auth and the VAPID key requires sign-in; the X-EatUp header check stays.
+3. Migration adds the columns; startup creates the configured demo account (DemoAccount:Email/Password) and moves rows without an owner to it, then seeds demo food for it like today.
+4. Daily notification job runs per user. Google sign-in behind IGoogleTokenValidator, only when Auth:GoogleClientId is set.
+5. Web: login/register page (Google button only when configured), auto sign-in with the demo account locally until the user logs out, log out on the profile page; strings in en/nb/fi.
+6. TASK-32: demo login from Render env, sign-ups off on the demo, CI container job signs in, Checkly check script kept in the repo for the user to paste, GETTING_STARTED steps.
+7. Integration tests: register, login, logout, faked Google, two users cannot see each other's data, sign-ups off, migration of owner-less rows.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
