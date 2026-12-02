@@ -55,3 +55,18 @@ test('another open tab follows a log-out and shows no food from the old account'
   await kitchenTab.getByRole('button', { name: text.auth.continueAsDemo }).click()
   await expect(profileTab.getByRole('heading', { name: text.auth.logInTitle })).toHaveCount(0)
 })
+
+test("a tab told about another tab's log-out hides the old account while it checks who is signed in", async ({ context, request }) => {
+  await addItem(request, 'Slow-check soup', 3)
+  const kitchenTab = await context.newPage()
+  await kitchenTab.goto('/')
+  await expect(kitchenTab.getByRole('button', { name: text.inventory.markUsed('Slow-check soup') })).toBeVisible()
+  await kitchenTab.route('**/api/auth/me', () => {}) // the check never answers
+
+  const profileTab = await context.newPage()
+  await profileTab.goto('/profile')
+  await profileTab.getByRole('button', { name: text.auth.logOut }).click()
+
+  await expect(kitchenTab.getByText('Slow-check soup')).toHaveCount(0)
+  await expect(kitchenTab.getByRole('link', { name: text.nav.food })).toHaveCount(0)
+})

@@ -29,7 +29,7 @@ public class AccountStore(UserManager<IdentityUser> users, EatUpDb db)
         await ClaimAsync(db.Shopping, userId);
         await ClaimAsync(db.PushSubscriptions, userId);
         await ClaimAsync(db.ConsumeEvents, userId);
-        await ClaimAsync(db.MealPlans, userId);
+        await ClaimUnplannedWeeksAsync(userId);
         await ClaimUnownedProfileAsync(userId);
     }
 
@@ -40,6 +40,12 @@ public class AccountStore(UserManager<IdentityUser> users, EatUpDb db)
         await db.SaveChangesAsync();
         return true;
     }
+
+    // An account has one plan per week: an old plan for a week the account already plans stays owner-less.
+    private Task<int> ClaimUnplannedWeeksAsync(string userId) =>
+        db.MealPlans.IgnoreQueryFilters()
+            .Where(old => old.UserId == "" && !db.MealPlans.IgnoreQueryFilters().Any(p => p.UserId == userId && p.WeekStart == old.WeekStart))
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.UserId, userId));
 
     private static Task<int> ClaimAsync<T>(DbSet<T> rows, string userId) where T : class, IOwnedByUser =>
         rows.IgnoreQueryFilters().Where(r => r.UserId == "").ExecuteUpdateAsync(s => s.SetProperty(r => r.UserId, userId));

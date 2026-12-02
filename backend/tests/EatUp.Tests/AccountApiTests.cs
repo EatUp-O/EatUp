@@ -194,6 +194,24 @@ public class AccountApiTests : IClassFixture<ApiTests.Factory>
     }
 
     [Fact]
+    public async Task Knowing_another_accounts_device_address_is_not_enough_to_take_the_device()
+    {
+        var push = new RecordingPushSender();
+        var app = _factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IPushSender>(push)));
+        var owner = await app.CreateNewAccountClientAsync();
+        var stranger = await app.CreateNewAccountClientAsync();
+        const string device = "https://push.example/owners-phone";
+        await Subscribe(owner, device);
+
+        var takeover = await stranger.PostAsJsonAsync("/api/push/subscriptions",
+            new PushSubscriptionInput(device, new PushKeys("stranger-p256dh", "stranger-auth")), Json);
+        await owner.PostAsync("/api/dev/push/test", null);
+
+        Assert.Equal(HttpStatusCode.Conflict, takeover.StatusCode);
+        Assert.Equal([device], push.Endpoints);
+    }
+
+    [Fact]
     public async Task With_sign_ups_off_nobody_can_register()
     {
         var app = _factory.WithWebHostBuilder(b => b.UseSetting("Accounts:AllowSignUps", "false"));
@@ -478,6 +496,33 @@ public class AccountApiTests : IClassFixture<ApiTests.Factory>
 
         var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AccountSetup.CookieName + "="));
         Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Old_meal_plans_for_weeks_the_demo_account_already_plans_do_not_stop_the_start()
+    {
+        using var factory = new ApiTests.Factory();
+        var email = NewEmail();
+        var account = await factory.WithWebHostBuilder(b => b.UseSetting("Accounts:Demo:Email", "")).CreateNewAccountClientAsync(email);
+        var week = (await account.GetFromJsonAsync<MealPlanDto>("/api/meal-plans/current", Json))!.WeekStart;
+        await account.PostAsJsonAsync($"/api/meal-plans/{week:yyyy-MM-dd}/meals", new PlannedMealInput(week, MealSlot.Dinner, null, "Tacos"), Json);
+        var oldWeek = new DateOnly(2026, 1, 5);
+        await InsertOwnerlessMealPlansAsync(factory.DbPath, week, oldWeek);
+
+        var client = ClientWithHeader(factory.WithWebHostBuilder(b => b.UseSetting("Accounts:Demo:Email", email).UseSetting("Accounts:Demo:Password", Password)));
+        await LogInAsync(client, email, Password);
+
+        var current = (await client.GetFromJsonAsync<MealPlanDto>($"/api/meal-plans/{week:yyyy-MM-dd}", Json))!;
+        Assert.Contains(current.Meals, m => m.FreeText == "Tacos");
+        await using var db = DatabaseSetupTests.OpenDb(factory.DbPath);
+        Assert.Equal(email, (await db.Users.SingleAsync(u => u.Id == db.MealPlans.IgnoreQueryFilters().Single(p => p.WeekStart == oldWeek).UserId)).Email);
+    }
+
+    private static async Task InsertOwnerlessMealPlansAsync(string dbPath, params DateOnly[] weeks)
+    {
+        await using var db = DatabaseSetupTests.OpenDb(dbPath);
+        foreach (var week in weeks)
+            await db.Database.ExecuteSqlAsync($"INSERT INTO MealPlans (UserId, WeekStart) VALUES ('', {week})");
     }
 
     private static async Task InsertOwnerlessProfileAsync(string dbPath)

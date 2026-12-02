@@ -51,7 +51,7 @@ export function useSessionSync(email: string | null | undefined) {
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return
     const channel = new BroadcastChannel(channelName)
-    channel.onmessage = () => void startOver(queryClient)
+    channel.onmessage = () => void followOtherTab(queryClient)
     return () => channel.close()
   }, [queryClient])
 }
@@ -59,6 +59,12 @@ export function useSessionSync(email: string | null | undefined) {
 async function startOver(queryClient: QueryClient) {
   removeAccountData(queryClient)
   await queryClient.invalidateQueries({ queryKey: accountKey })
+}
+
+// The shared cookie changed: show nothing of the old account until this tab knows who is signed in now.
+async function followOtherTab(queryClient: QueryClient) {
+  removeAccountData(queryClient)
+  await queryClient.resetQueries({ queryKey: accountKey })
 }
 
 function tellOtherTabs() {

@@ -211,8 +211,11 @@ public static class Endpoints
         // Web Push
         api.MapGet("/push/vapid-public-key", (VapidKeys keys) => new VapidPublicKeyDto(keys.PublicKey)).AllowAnonymous();
 
-        api.MapPost("/push/subscriptions", async (PushSubscriptionInput input, EatUpDb db, TimeProvider time) =>
+        api.MapPost("/push/subscriptions", async (PushSubscriptionInput input, EatUpDb db, CurrentUser currentUser, TimeProvider time) =>
         {
+            if (await HeldByAnotherDeviceAsync(db, input, currentUser.Id!))
+                return Results.Problem("This device address belongs to another subscription.", statusCode: StatusCodes.Status409Conflict);
+
             // A device that switches accounts moves to the account signed in now.
             await db.PushSubscriptions.IgnoreQueryFilters().Where(s => s.Endpoint == input.Endpoint).ExecuteDeleteAsync();
             db.PushSubscriptions.Add(new PushSubscriptionRecord
@@ -221,7 +224,7 @@ public static class Endpoints
             });
             await db.SaveChangesAsync();
             return Results.NoContent();
-        }).Produces(StatusCodes.Status204NoContent);
+        }).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status409Conflict);
 
         api.MapDelete("/push/subscriptions", async ([FromBody] EndpointInput input, EatUpDb db) =>
         {
@@ -316,4 +319,9 @@ public static class Endpoints
     }
 
     private static ProfileDto ToDto(UserProfile p) => new(p.Diet, p.Allergens, p.NotificationTime, p.TimeZone, p.NotificationsEnabled, p.Language);
+
+    // Only the browser that holds a subscription knows its keys, so the address alone can't move it to another account.
+    private static Task<bool> HeldByAnotherDeviceAsync(EatUpDb db, PushSubscriptionInput input, string userId) =>
+        db.PushSubscriptions.IgnoreQueryFilters().AnyAsync(s => s.Endpoint == input.Endpoint && s.UserId != userId
+            && (s.P256dh != input.Keys.P256dh || s.Auth != input.Keys.Auth));
 }
