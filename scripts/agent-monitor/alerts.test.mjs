@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { alertFromOptions, decideNotification, desktopCommand, ntfyRequest, parseArgs } from './alerts.mjs'
+import { REPEAT_MS, alertFromOptions, claimAlert, desktopCommand, ntfyRequest, parseArgs } from './alerts.mjs'
 
 const ALERT = { title: 'PR #7 ready', message: 'TASK-7 "quotes" & ümlauts', url: 'https://github.com/o/r/pull/7' }
 
 describe('parseArgs', () => {
-  it('reads title, message and url', () => {
-    assert.deepEqual(parseArgs(['--title', 'T', '--message', 'M', '--url', 'https://x']), { title: 'T', message: 'M', url: 'https://x' })
+  it('reads title, message, url and key', () => {
+    assert.deepEqual(parseArgs(['--title', 'T', '--message', 'M', '--url', 'https://x', '--key', 'k']), { title: 'T', message: 'M', url: 'https://x', key: 'k' })
   })
 
   it('ignores unknown flags and a flag without a value', () => {
@@ -16,7 +19,12 @@ describe('parseArgs', () => {
 
 describe('alertFromOptions', () => {
   it('fills in defaults and drops a non-web url', () => {
-    assert.deepEqual(alertFromOptions({ url: 'javascript:alert(1)' }), { title: 'EatUp agents', message: 'Your turn', url: undefined })
+    assert.deepEqual(alertFromOptions({ url: 'javascript:alert(1)' }), { title: 'EatUp agents', message: 'Your turn', url: undefined, key: 'EatUp agents\nYour turn\n' })
+  })
+
+  it('keys an alert by its text and link unless given a key', () => {
+    assert.equal(alertFromOptions({ title: 'PR #7 ready', message: 'm', url: 'https://x/7' }).key, 'PR #7 ready\nm\nhttps://x/7')
+    assert.equal(alertFromOptions({ title: 't', key: 's1:permission_prompt' }).key, 's1:permission_prompt')
   })
 
   it('flattens whitespace', () => {
@@ -24,29 +32,52 @@ describe('alertFromOptions', () => {
   })
 })
 
-describe('decideNotification', () => {
-  const NOW = 1_000_000_000
+describe('claimAlert', () => {
+  const NOW = Date.now()
 
-  it('sends the first alert and remembers it', () => {
-    const decision = decideNotification({}, 'k', NOW)
-    assert.equal(decision.send, true)
-    assert.deepEqual(decision.state, { lastSentMs: NOW, sent: { k: NOW } })
+  function alertsDir() {
+    return join(fs.mkdtempSync(join(tmpdir(), 'agent-alerts-')), 'alerts')
+  }
+
+  it('claims an alert once within the repeat window', () => {
+    const dir = alertsDir()
+    assert.equal(claimAlert(dir, 'k', NOW), true)
+    assert.equal(claimAlert(dir, 'k', NOW + 1000), false)
   })
 
-  it('drops any alert during a burst', () => {
-    const { state } = decideNotification({}, 'k', NOW)
-    assert.equal(decideNotification(state, 'other', NOW + 5_000).send, false)
+  it('always lets a different alert through', () => {
+    const dir = alertsDir()
+    assert.equal(claimAlert(dir, 's1:permission_prompt', NOW), true)
+    assert.equal(claimAlert(dir, 's2:permission_prompt', NOW), true)
+    assert.equal(claimAlert(dir, 'PR #7 ready', NOW), true)
   })
 
-  it('repeats the same alert only after a few minutes', () => {
-    const { state } = decideNotification({}, 'k', NOW)
-    assert.equal(decideNotification(state, 'k', NOW + 60_000).send, false)
-    assert.equal(decideNotification(state, 'k', NOW + 5 * 60_000).send, true)
+  it('claims the same alert again once its marker is stale', () => {
+    const dir = alertsDir()
+    claimAlert(dir, 'k', NOW)
+    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 1000), true)
+    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 2000), false)
   })
 
-  it('lets a different alert through after the burst', () => {
-    const { state } = decideNotification({}, 'k', NOW)
-    assert.equal(decideNotification(state, 'other', NOW + 11_000).send, true)
+  it('stands down when another process takes over the stale marker first', () => {
+    const dir = alertsDir()
+    claimAlert(dir, 'k', NOW)
+    const racingFs = { ...fs, renameSync: () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) } }
+    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 1000, racingFs), false)
+  })
+
+  it('treats an unreadable marker as fresh, so it never sends twice', () => {
+    const dir = alertsDir()
+    claimAlert(dir, 'k', NOW)
+    const brokenFs = { ...fs, statSync: () => { throw new Error('EIO') } }
+    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS * 10, brokenFs), false)
+  })
+
+  it('keeps the markers private to the owner', { skip: process.platform === 'win32' }, () => {
+    const dir = alertsDir()
+    claimAlert(dir, 'k', NOW)
+    assert.equal(fs.statSync(dir).mode & 0o777, 0o700)
+    assert.equal(fs.statSync(join(dir, fs.readdirSync(dir)[0])).mode & 0o777, 0o600)
   })
 })
 

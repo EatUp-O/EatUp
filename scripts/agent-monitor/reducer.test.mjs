@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { FORGET_AFTER_MS, HIDE_SUBAGENT_AFTER_MS, IDLE_AFTER_MS, describeEvent, recentTimeline, reduceEvents } from './reducer.mjs'
+import { WAITING_FOR_USER } from './event.mjs'
+import { COOKING_IDLE_AFTER_MS, FORGET_AFTER_MS, HIDE_SUBAGENT_AFTER_MS, IDLE_AFTER_MS, describeEvent, recentTimeline, reduceEvents } from './reducer.mjs'
 
 const START_MS = Date.parse('2026-12-02T10:00:00.000Z')
 
@@ -33,13 +34,16 @@ describe('reduceEvents', () => {
     assert.equal(session.tool, undefined)
   })
 
-  it('rings the bell for a permission prompt and keeps its message', () => {
-    const session = onlySession([
-      at(0, { ev: 'PreToolUse', tool: 'Bash' }),
-      at(1, { ev: 'Notification', ntype: 'permission_prompt', msg: 'Claude needs your permission to use Bash' }),
-    ])
+  it('rings the bell for a permission prompt with a generic notice', () => {
+    const session = onlySession([at(0, { ev: 'PreToolUse', tool: 'Bash' }), at(1, { ev: 'Notification', ntype: 'permission_prompt' })])
     assert.equal(session.state, 'ringing')
-    assert.equal(session.notice, 'Claude needs your permission to use Bash')
+    assert.equal(session.notice, 'Waiting for your permission')
+  })
+
+  it('rings the bell for every notification type that alerts the user', () => {
+    for (const ntype of Object.keys(WAITING_FOR_USER)) {
+      assert.equal(onlySession([at(0, { ev: 'Stop' }), at(1, { ev: 'Notification', ntype })]).state, 'ringing', ntype)
+    }
   })
 
   it('rings the bell for an idle prompt', () => {
@@ -63,8 +67,14 @@ describe('reduceEvents', () => {
   })
 
   it('keeps cooking through a long tool run', () => {
-    const session = onlySession([at(0, { ev: 'PreToolUse', tool: 'Bash' })], START_MS + IDLE_AFTER_MS + 1)
+    const session = onlySession([at(0, { ev: 'PreToolUse', tool: 'Bash' })], START_MS + COOKING_IDLE_AFTER_MS - 1)
     assert.equal(session.state, 'cooking')
+  })
+
+  it('naps when a tool has been quiet for half an hour, as after an interrupt', () => {
+    const session = onlySession([at(0, { ev: 'PreToolUse', tool: 'Bash' })], START_MS + COOKING_IDLE_AFTER_MS)
+    assert.equal(session.state, 'napping')
+    assert.equal(session.tool, undefined)
   })
 
   it('removes a session when it ends, with its subagents', () => {

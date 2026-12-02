@@ -44,7 +44,7 @@ function safeBranch(cwd) {
 
 // Detached so the hook exits at once while the toast and ntfy request finish on their own.
 function startNotifier(alert) {
-  const child = spawn(process.execPath, [NOTIFY_SCRIPT, '--title', alert.title, '--message', alert.message], {
+  const child = spawn(process.execPath, [NOTIFY_SCRIPT, '--title', alert.title, '--message', alert.message, '--key', alert.key], {
     detached: true,
     stdio: 'ignore',
     windowsHide: true,

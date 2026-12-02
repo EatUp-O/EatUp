@@ -1,12 +1,15 @@
-const BURST_MS = 10_000
-const REPEAT_MS = 5 * 60_000
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import { join } from 'node:path'
+
+export const REPEAT_MS = 60_000
 const NTFY_TOPIC_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
 const MAX_TEXT_LENGTH = 300
 
 export function parseArgs(argv) {
   const options = {}
   for (let index = 0; index < argv.length; index++) {
-    const name = /^--(title|message|url)$/.exec(argv[index])?.[1]
+    const name = /^--(title|message|url|key)$/.exec(argv[index])?.[1]
     if (!name || index + 1 >= argv.length) continue
     options[name] = argv[++index]
   }
@@ -17,7 +20,8 @@ export function alertFromOptions(options) {
   const title = clean(options.title) || 'EatUp agents'
   const message = clean(options.message) || 'Your turn'
   const url = isHttpUrl(options.url) ? options.url : undefined
-  return { title, message, url }
+  const key = clean(options.key) || [title, message, url].join('\n')
+  return { title, message, url, key }
 }
 
 function clean(text) {
@@ -33,17 +37,45 @@ function isHttpUrl(text) {
   }
 }
 
-// Debounce: a burst sends one alert, and the same alert repeats at most every few minutes.
-export function decideNotification(state, key, nowMs) {
-  const lastSentMs = state?.lastSentMs ?? 0
-  const sent = state?.sent ?? {}
-  if (nowMs - lastSentMs < BURST_MS) return { send: false, state }
-  if (nowMs - (sent[key] ?? 0) < REPEAT_MS) return { send: false, state }
-  return { send: true, state: { lastSentMs: nowMs, sent: { ...recentOnly(sent, nowMs), [key]: nowMs } } }
+// Debounce: the same alert goes out at most once per REPEAT_MS; different alerts always go out.
+// Creating a marker file with 'wx' is atomic, so hooks firing together can't both claim it.
+export function claimAlert(dir, key, nowMs, fileSystem = fs) {
+  fileSystem.mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const marker = join(dir, `${createHash('sha256').update(key).digest('hex').slice(0, 24)}.sent`)
+  if (tryCreate(marker, nowMs, fileSystem)) return true
+  if (!isStale(marker, nowMs, fileSystem)) return false
+  return takeOverStale(marker, fileSystem) && tryCreate(marker, nowMs, fileSystem)
 }
 
-function recentOnly(sent, nowMs) {
-  return Object.fromEntries(Object.entries(sent).filter(([, sentMs]) => nowMs - sentMs < REPEAT_MS))
+function tryCreate(marker, nowMs, fileSystem) {
+  try {
+    fileSystem.writeFileSync(marker, '', { flag: 'wx', mode: 0o600 })
+    fileSystem.utimesSync(marker, nowMs / 1000, nowMs / 1000)
+    return true
+  } catch (error) {
+    if (error?.code === 'EEXIST') return false
+    throw error
+  }
+}
+
+// An unreadable marker counts as fresh: better a missed repeat than a double alert.
+function isStale(marker, nowMs, fileSystem) {
+  try {
+    return nowMs - fileSystem.statSync(marker).mtimeMs >= REPEAT_MS
+  } catch {
+    return false
+  }
+}
+
+// Only one process can rename the stale marker away; the others get ENOENT and stand down.
+function takeOverStale(marker, fileSystem) {
+  try {
+    fileSystem.renameSync(marker, `${marker}.${process.pid}.old`)
+    fileSystem.rmSync(`${marker}.${process.pid}.old`, { force: true })
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function desktopCommand(platform, alert) {

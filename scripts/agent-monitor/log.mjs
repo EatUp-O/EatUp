@@ -11,54 +11,69 @@ export function monitorPaths(env = process.env, home = homedir()) {
     dir,
     log: join(dir, 'events.jsonl'),
     oldLog: join(dir, 'events.old.jsonl'),
-    notifyState: join(dir, 'notify-state.json'),
+    alerts: join(dir, 'alerts'),
   }
 }
 
-export function appendEvent(event, paths = monitorPaths()) {
-  fs.mkdirSync(paths.dir, { recursive: true })
-  rotateIfLarge(paths)
-  fs.appendFileSync(paths.log, JSON.stringify(event) + '\n')
+// Owner-only: the log shows what the developer's agents are doing.
+export function appendEvent(event, paths = monitorPaths(), fileSystem = fs) {
+  fileSystem.mkdirSync(paths.dir, { recursive: true, mode: 0o700 })
+  rotateIfLarge(paths, fileSystem)
+  fileSystem.appendFileSync(paths.log, JSON.stringify(event) + '\n', { mode: 0o600 })
 }
 
-function rotateIfLarge(paths) {
-  const size = fileSize(paths.log)
-  if (size < MAX_LOG_BYTES) return
-  fs.renameSync(paths.log, paths.oldLog)
-}
-
-function fileSize(path) {
+// Another hook may rotate the same log a moment earlier; the append then simply starts the new file.
+function rotateIfLarge(paths, fileSystem) {
+  if (fileSize(paths.log, fileSystem) < MAX_LOG_BYTES) return
   try {
-    return fs.statSync(path).size
+    fileSystem.renameSync(paths.log, paths.oldLog)
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error
+  }
+}
+
+function fileSize(path, fileSystem) {
+  try {
+    return fileSystem.statSync(path).size
   } catch {
     return 0
   }
 }
 
-export function readRecentEvents(paths = monitorPaths()) {
-  return [...readTail(paths.oldLog), ...readTail(paths.log)]
+export function readRecentEvents(paths = monitorPaths(), fileSystem = fs) {
+  return [...readTail(paths.oldLog, fileSystem), ...readTail(paths.log, fileSystem)]
 }
 
-function readTail(path) {
-  const size = fileSize(path)
+// The log can be rotated between stat and open; a missing file just means no events yet.
+function readTail(path, fileSystem) {
+  const size = fileSize(path, fileSystem)
   if (size === 0) return []
   const start = Math.max(0, size - TAIL_BYTES)
-  const text = readRange(path, start, size - start)
+  const text = readRangeIfPresent(path, start, size - start, fileSystem)
   const lines = text.split('\n')
   // A tail that starts mid-file begins with a cut-off line.
   if (start > 0) lines.shift()
   return lines.map(parseLine).filter(Boolean)
 }
 
-function readRange(path, start, length) {
-  const buffer = Buffer.alloc(length)
-  const fd = fs.openSync(path, 'r')
+function readRangeIfPresent(path, start, length, fileSystem) {
   try {
-    fs.readSync(fd, buffer, 0, length, start)
-  } finally {
-    fs.closeSync(fd)
+    return readRange(path, start, length, fileSystem)
+  } catch (error) {
+    if (error?.code === 'ENOENT') return ''
+    throw error
   }
-  return buffer.toString('utf8')
+}
+
+function readRange(path, start, length, fileSystem) {
+  const buffer = Buffer.alloc(length)
+  const fd = fileSystem.openSync(path, 'r')
+  try {
+    const bytesRead = fileSystem.readSync(fd, buffer, 0, length, start)
+    return buffer.toString('utf8', 0, bytesRead)
+  } finally {
+    fileSystem.closeSync(fd)
+  }
 }
 
 export function parseLine(line) {

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { alertFor, readBranch, taskFromBranch, toEvent } from './event.mjs'
+import { WAITING_FOR_USER, alertFor, readBranch, taskFromBranch, toEvent } from './event.mjs'
 
 const NOW = new Date('2026-12-02T10:00:00.000Z')
 
@@ -26,10 +26,9 @@ describe('toEvent', () => {
     assert.deepEqual(event, { t: NOW.toISOString(), sid: 's1', ev: 'PreToolUse', tool: 'Bash', dir: 'EatUp', branch: 'agent/task-3-x' })
   })
 
-  it('keeps notification type and a shortened message', () => {
-    const event = toEvent({ session_id: 's1', hook_event_name: 'Notification', notification_type: 'idle_prompt', message: 'x'.repeat(500) }, NOW)
-    assert.equal(event.ntype, 'idle_prompt')
-    assert.equal(event.msg.length, 200)
+  it('keeps the notification type but never its message', () => {
+    const event = toEvent({ session_id: 's1', hook_event_name: 'Notification', notification_type: 'idle_prompt', message: 'Edit ~/secret.txt?', title: 'x' }, NOW)
+    assert.deepEqual(event, { t: NOW.toISOString(), sid: 's1', ev: 'Notification', ntype: 'idle_prompt' })
   })
 
   it('keeps subagent ids', () => {
@@ -52,14 +51,22 @@ describe('taskFromBranch', () => {
 })
 
 describe('alertFor', () => {
-  it('alerts on permission and idle prompts, named after the task', () => {
-    const alert = alertFor({ ev: 'Notification', ntype: 'permission_prompt', msg: 'Claude needs your permission to use Bash', branch: 'agent/task-5-x' })
-    assert.deepEqual(alert, { title: 'TASK-5 needs you', message: 'Claude needs your permission to use Bash' })
-    assert.ok(alertFor({ ev: 'Notification', ntype: 'idle_prompt', dir: 'EatUp' }))
+  it('alerts with a generic text per type, named after the task', () => {
+    const alert = alertFor({ ev: 'Notification', sid: 's1', ntype: 'permission_prompt', branch: 'agent/task-5-x' })
+    assert.deepEqual(alert, { title: 'TASK-5 needs you', message: 'Waiting for your permission', key: 's1:permission_prompt' })
+  })
+
+  it('alerts on every notification type that waits for the user', () => {
+    for (const ntype of Object.keys(WAITING_FOR_USER)) {
+      assert.ok(alertFor({ ev: 'Notification', ntype, dir: 'EatUp' }), ntype)
+    }
+    assert.ok(alertFor({ ev: 'Notification', ntype: 'elicitation_dialog' }))
+    assert.ok(alertFor({ ev: 'Notification', ntype: 'agent_needs_input' }))
   })
 
   it('stays quiet for anything else', () => {
     assert.equal(alertFor({ ev: 'Notification', ntype: 'auth_success' }), null)
+    assert.equal(alertFor({ ev: 'Notification', ntype: 'toString' }), null)
     assert.equal(alertFor({ ev: 'Stop' }), null)
   })
 })

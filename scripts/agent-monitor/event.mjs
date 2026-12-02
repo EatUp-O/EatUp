@@ -1,18 +1,28 @@
 import fs from 'node:fs'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 
-const MAX_MESSAGE_LENGTH = 200
 const MAX_GIT_SEARCH_DEPTH = 30
-const ALERT_TYPES = new Set(['permission_prompt', 'idle_prompt'])
 
-// Copies only what the monitor shows: never prompts, tool inputs, tool output or file contents.
+// Notification types that mean Claude is waiting for the user, with the text the monitor and alerts show for each.
+export const WAITING_FOR_USER = {
+  permission_prompt: 'Waiting for your permission',
+  idle_prompt: 'Waiting for your input',
+  elicitation_dialog: 'Has a question for you',
+  elicitation_url_dialog: 'Has a question for you',
+  agent_needs_input: 'Waiting for your input',
+}
+
+export function waitingText(notificationType) {
+  return Object.hasOwn(WAITING_FOR_USER, notificationType ?? '') ? WAITING_FOR_USER[notificationType] : undefined
+}
+
+// Copies names only: never messages, prompts, tool inputs, tool output or file contents.
 export function toEvent(input, now, branch) {
   const event = { t: now.toISOString(), sid: input.session_id, ev: input.hook_event_name }
   addIfText(event, 'aid', input.agent_id)
   addIfText(event, 'atype', input.agent_type)
   addIfText(event, 'tool', input.tool_name)
   addIfText(event, 'ntype', input.notification_type)
-  addIfText(event, 'msg', truncate(input.message))
   addIfText(event, 'src', input.source)
   addIfText(event, 'reason', input.reason)
   addIfText(event, 'dir', input.cwd ? basename(input.cwd) : undefined)
@@ -25,22 +35,16 @@ function addIfText(target, key, value) {
   target[key] = value
 }
 
-function truncate(text) {
-  if (typeof text !== 'string') return undefined
-  if (text.length <= MAX_MESSAGE_LENGTH) return text
-  return text.slice(0, MAX_MESSAGE_LENGTH - 1) + '…'
-}
-
 export function taskFromBranch(branch) {
   const match = /task-(\d+(?:\.\d+)*)/i.exec(branch ?? '')
   return match ? `TASK-${match[1]}` : undefined
 }
 
 export function alertFor(event) {
-  if (event.ev !== 'Notification' || !ALERT_TYPES.has(event.ntype)) return null
+  const message = event.ev === 'Notification' ? waitingText(event.ntype) : undefined
+  if (!message) return null
   const who = taskFromBranch(event.branch) ?? event.branch ?? event.dir ?? 'Claude'
-  const fallback = event.ntype === 'permission_prompt' ? 'Waiting for your permission' : 'Waiting for your input'
-  return { title: `${who} needs you`, message: event.msg ?? fallback }
+  return { title: `${who} needs you`, message, key: `${event.sid}:${event.ntype}` }
 }
 
 // Reads .git/HEAD directly: spawning git on every hook would cost more than the hook itself.

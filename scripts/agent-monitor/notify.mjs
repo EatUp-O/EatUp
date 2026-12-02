@@ -1,8 +1,7 @@
 // "Your turn" alert: desktop notification, plus ntfy.sh when EATUP_NTFY_TOPIC is set.
-// Usage: node scripts/agent-monitor/notify.mjs --title "..." --message "..." [--url https://...]
+// Usage: node scripts/agent-monitor/notify.mjs --title "..." --message "..." [--url https://...] [--key <same alert>]
 import { execFile } from 'node:child_process'
-import fs from 'node:fs'
-import { alertFromOptions, decideNotification, desktopCommand, ntfyRequest, parseArgs } from './alerts.mjs'
+import { alertFromOptions, claimAlert, desktopCommand, ntfyRequest, parseArgs } from './alerts.mjs'
 import { monitorPaths } from './log.mjs'
 
 const COMMAND_TIMEOUT_MS = 10_000
@@ -13,24 +12,8 @@ main().catch(() => {}).finally(() => process.exit(0))
 
 async function main() {
   const alert = alertFromOptions(parseArgs(process.argv.slice(2)))
-  if (!claimSlot(alert, monitorPaths())) return
+  if (!claimAlert(monitorPaths().alerts, alert.key, Date.now())) return
   await Promise.allSettled([showDesktop(alert), sendToPhone(alert, process.env.EATUP_NTFY_TOPIC)])
-}
-
-function claimSlot(alert, paths) {
-  const decision = decideNotification(readState(paths.notifyState), `${alert.title}\n${alert.message}`, Date.now())
-  if (!decision.send) return false
-  fs.mkdirSync(paths.dir, { recursive: true })
-  fs.writeFileSync(paths.notifyState, JSON.stringify(decision.state))
-  return true
-}
-
-function readState(path) {
-  try {
-    return JSON.parse(fs.readFileSync(path, 'utf8'))
-  } catch {
-    return {}
-  }
 }
 
 function showDesktop(alert) {

@@ -1,10 +1,10 @@
-import { taskFromBranch } from './event.mjs'
+import { taskFromBranch, waitingText } from './event.mjs'
 
 export const IDLE_AFTER_MS = 15 * 60_000
+export const COOKING_IDLE_AFTER_MS = 30 * 60_000
 export const HIDE_SUBAGENT_AFTER_MS = 10 * 60_000
 export const FORGET_AFTER_MS = 12 * 60 * 60_000
 
-const RINGING_TYPES = new Set(['permission_prompt', 'idle_prompt', 'elicitation_dialog', 'elicitation_url_dialog', 'agent_needs_input'])
 const STATE_BY_EVENT = {
   SessionStart: 'napping',
   UserPromptSubmit: 'prepping',
@@ -68,10 +68,15 @@ function noteContext(agent, event, atMs) {
 }
 
 function nextState(agent, event) {
-  if (event.ev === 'Notification') return RINGING_TYPES.has(event.ntype) ? { state: 'ringing', notice: event.msg } : null
+  if (event.ev === 'Notification') return ringing(event.ntype)
   const state = STATE_BY_EVENT[event.ev]
   if (!state) return null
   return { state, tool: state === 'cooking' ? event.tool : undefined }
+}
+
+function ringing(notificationType) {
+  const notice = waitingText(notificationType)
+  return notice ? { state: 'ringing', notice } : null
 }
 
 function moveTo(agent, next, atMs) {
@@ -84,10 +89,16 @@ function moveTo(agent, next, atMs) {
 
 // No Stop hook fires when the user interrupts, so long silence means the cook has dozed off.
 function settle(agent, nowMs) {
-  const quietMs = nowMs - agent.lastEventMs
-  if (quietMs < IDLE_AFTER_MS) return agent
-  if (agent.state !== 'prepping' && agent.state !== 'plated') return agent
-  return { ...agent, state: 'napping', tool: undefined, sinceMs: agent.lastEventMs + IDLE_AFTER_MS }
+  const idleAfterMs = idleAfter(agent.state)
+  if (idleAfterMs === undefined || nowMs - agent.lastEventMs < idleAfterMs) return agent
+  return { ...agent, state: 'napping', tool: undefined, sinceMs: agent.lastEventMs + idleAfterMs }
+}
+
+// Tools such as a full test run can take a while, so cooking gets longer before it counts as idle.
+function idleAfter(state) {
+  if (state === 'cooking') return COOKING_IDLE_AFTER_MS
+  if (state === 'prepping' || state === 'plated') return IDLE_AFTER_MS
+  return undefined
 }
 
 function isVisible(agent, nowMs) {
@@ -118,7 +129,7 @@ function eventText(event) {
     case 'UserPromptSubmit': return 'got an order'
     case 'PreToolUse': return `started ${event.tool ?? 'a tool'}`
     case 'PostToolUse': return `finished ${event.tool ?? 'a tool'}`
-    case 'Notification': return `rang the bell: ${event.msg ?? event.ntype ?? 'notification'}`
+    case 'Notification': return `rang the bell: ${waitingText(event.ntype) ?? event.ntype ?? 'notification'}`
     case 'SubagentStart': return `called in a ${event.atype ?? 'sous-chef'}`
     case 'SubagentStop': return 'plated up'
     case 'Stop': return 'served the dish'
