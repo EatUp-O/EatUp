@@ -33,7 +33,7 @@ describe('alertFromOptions', () => {
 })
 
 describe('claimAlert', () => {
-  const NOW = Date.now()
+  const NOW = Math.floor(Date.now() / REPEAT_MS) * REPEAT_MS
 
   function alertsDir() {
     return join(fs.mkdtempSync(join(tmpdir(), 'agent-alerts-')), 'alerts')
@@ -59,18 +59,19 @@ describe('claimAlert', () => {
     assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 2000), false)
   })
 
-  it('stands down when another process takes over the stale marker first', () => {
+  it('lets only one of two racing processes claim an expired alert', () => {
     const dir = alertsDir()
     claimAlert(dir, 'k', NOW)
-    const racingFs = { ...fs, renameSync: () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) } }
-    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 1000, racingFs), false)
+    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 1000), true)
+    const sawOldMarkerFs = { ...fs, statSync: (path, ...rest) => ({ ...fs.statSync(path, ...rest), mtimeMs: NOW }) }
+    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS + 1500, sawOldMarkerFs), false)
   })
 
-  it('treats an unreadable marker as fresh, so it never sends twice', () => {
+  it('clears markers from earlier windows', () => {
     const dir = alertsDir()
     claimAlert(dir, 'k', NOW)
-    const brokenFs = { ...fs, statSync: () => { throw new Error('EIO') } }
-    assert.equal(claimAlert(dir, 'k', NOW + REPEAT_MS * 10, brokenFs), false)
+    claimAlert(dir, 'k', NOW + REPEAT_MS * 3)
+    assert.equal(fs.readdirSync(dir).length, 1)
   })
 
   it('keeps the markers private to the owner', { skip: process.platform === 'win32' }, () => {

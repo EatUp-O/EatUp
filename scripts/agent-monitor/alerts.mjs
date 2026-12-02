@@ -37,20 +37,23 @@ function isHttpUrl(text) {
   }
 }
 
-// Debounce: the same alert goes out at most once per REPEAT_MS; different alerts always go out.
-// Creating a marker file with 'wx' is atomic, so hooks firing together can't both claim it.
+// Debounce: the same alert goes out at most once per REPEAT_MS window; different alerts always go out.
+// Each window has its own marker and creating it with 'wx' is atomic, so only one of several racing hooks can claim it.
 export function claimAlert(dir, key, nowMs, fileSystem = fs) {
   fileSystem.mkdirSync(dir, { recursive: true, mode: 0o700 })
-  const marker = join(dir, `${createHash('sha256').update(key).digest('hex').slice(0, 24)}.sent`)
-  if (tryCreate(marker, nowMs, fileSystem)) return true
-  if (!isStale(marker, nowMs, fileSystem)) return false
-  return takeOverStale(marker, fileSystem) && tryCreate(marker, nowMs, fileSystem)
+  const window = Math.floor(nowMs / REPEAT_MS)
+  const claimed = tryCreate(join(dir, markerName(key, window)), fileSystem)
+  if (claimed) removeEarlierMarkers(dir, window, fileSystem)
+  return claimed
 }
 
-function tryCreate(marker, nowMs, fileSystem) {
+function markerName(key, window) {
+  return `${createHash('sha256').update(key).digest('hex').slice(0, 24)}-${window}.sent`
+}
+
+function tryCreate(marker, fileSystem) {
   try {
     fileSystem.writeFileSync(marker, '', { flag: 'wx', mode: 0o600 })
-    fileSystem.utimesSync(marker, nowMs / 1000, nowMs / 1000)
     return true
   } catch (error) {
     if (error?.code === 'EEXIST') return false
@@ -58,23 +61,11 @@ function tryCreate(marker, nowMs, fileSystem) {
   }
 }
 
-// An unreadable marker counts as fresh: better a missed repeat than a double alert.
-function isStale(marker, nowMs, fileSystem) {
-  try {
-    return nowMs - fileSystem.statSync(marker).mtimeMs >= REPEAT_MS
-  } catch {
-    return false
-  }
-}
-
-// Only one process can rename the stale marker away; the others get ENOENT and stand down.
-function takeOverStale(marker, fileSystem) {
-  try {
-    fileSystem.renameSync(marker, `${marker}.${process.pid}.old`)
-    fileSystem.rmSync(`${marker}.${process.pid}.old`, { force: true })
-    return true
-  } catch {
-    return false
+// Best effort: a marker left behind only takes a few bytes and never blocks a later window.
+function removeEarlierMarkers(dir, window, fileSystem) {
+  for (const name of fileSystem.readdirSync(dir)) {
+    const markerWindow = Number(/-(\d+)\.sent$/.exec(name)?.[1])
+    if (markerWindow < window) fileSystem.rmSync(join(dir, name), { force: true })
   }
 }
 
