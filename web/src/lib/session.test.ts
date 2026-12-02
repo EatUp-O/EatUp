@@ -9,12 +9,12 @@ const config = (demoAutoSignIn: boolean): AuthConfig => ({ googleClientId: null,
 function fakeAuth({ signedIn, demoAutoSignIn }: { signedIn: boolean; demoAutoSignIn: boolean }) {
   let session = signedIn
   const auth = {
-    me: vi.fn(async () => {
+    me: vi.fn<SessionApi['me']>(async () => {
       if (!session) throw new ApiError('Unauthorized', 401)
       return demo
     }),
-    config: vi.fn(async () => config(demoAutoSignIn)),
-    demo: vi.fn(async () => {
+    config: vi.fn<SessionApi['config']>(async () => config(demoAutoSignIn)),
+    demo: vi.fn<SessionApi['demo']>(async () => {
       session = true
     }),
   } satisfies SessionApi
@@ -57,7 +57,7 @@ describe('signedInAccount', () => {
   })
 
   it('passes on errors other than not signed in, such as being offline', async () => {
-    const auth = { ...fakeAuth({ signedIn: false, demoAutoSignIn: true }), me: vi.fn(async () => Promise.reject(new Error('offline'))) }
+    const auth = { ...fakeAuth({ signedIn: false, demoAutoSignIn: true }), me: vi.fn<SessionApi['me']>(async () => Promise.reject(new Error('offline'))) }
 
     await expect(signedInAccount(auth)).rejects.toThrow('offline')
   })

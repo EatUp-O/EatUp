@@ -4,7 +4,7 @@ import { useQueryClient, type Query, type QueryClient } from '@tanstack/react-qu
 import { api, type Profile } from './api'
 import { language, setLanguage, strings, useLanguage } from './strings'
 import { browserTimeZone } from './lib/dates'
-import { profileChanges } from './lib/profileSync'
+import { syncDeviceSettings } from './lib/profileSync'
 import { syncPush } from './features/push/push'
 import { InventoryPage } from './features/inventory/InventoryPage'
 import { PhoneHeaderSearch } from './features/inventory/InventorySearch'
@@ -28,8 +28,11 @@ export function App() {
   const [inventorySearch, setInventorySearch] = useState('')
 
   useEffect(() => {
-    syncProfile(queryClient).catch(() => {})
+    // App mounts once per signed-in account, so unmounting means the account changed.
+    const accountChanged = new AbortController()
+    syncProfile(queryClient, accountChanged.signal).catch(() => {})
     syncPush().catch(() => {})
+    return () => accountChanged.abort()
   }, [queryClient])
 
   return (
@@ -75,13 +78,12 @@ export function App() {
 }
 
 // Reminders need the browser's time zone; the profile's language applies to every device.
-async function syncProfile(queryClient: QueryClient) {
-  const profile = await api.profile()
-  if (profile.language) setLanguage(profile.language)
+async function syncProfile(queryClient: QueryClient, accountChanged: AbortSignal) {
+  const device = { load: api.profile, save: api.updateProfile, applyLanguage: setLanguage, deviceTimeZone: browserTimeZone(), deviceLanguage: () => language }
+  const saved = await syncDeviceSettings(device, accountChanged)
+  if (!saved) return
 
-  const changes = profileChanges(profile, browserTimeZone(), language)
-  if (Object.keys(changes).length === 0) return
-  queryClient.setQueryData<Profile>(['profile'], await api.updateProfile(changes))
+  queryClient.setQueryData<Profile>(['profile'], saved)
   // Anything fetched before this save used the old language (names) or time zone (days left, months in the stats).
   // Cancel first: a refresh reuses a first load that is still running, which would keep the old answer.
   const allButProfile = { predicate: (query: Query) => query.queryKey[0] !== 'profile' }

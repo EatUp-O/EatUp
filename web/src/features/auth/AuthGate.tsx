@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { strings } from '../../strings'
 import { LoginPage } from './LoginPage'
 import { useAccount, useSessionSync } from './session'
@@ -12,7 +12,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   // A failed re-check (offline on focus) keeps the app on screen; only a first check that failed has nothing to show.
   if (account.isError && account.data === undefined) return <ConnectionProblem message={account.error.message} onRetry={() => account.refetch()} />
   if (!account.data) return <LoginPage />
-  return children
+  // A fresh app per account, so work started for the previous account stops with it.
+  return <Fragment key={account.data.email}>{children}</Fragment>
 }
 
 function ConnectionProblem({ message, onRetry }: { message: string; onRetry: () => void }) {
