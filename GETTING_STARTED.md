@@ -108,7 +108,7 @@ Claude Code greets you in this repo with the number of tasks labelled `ready-for
 1. Start Claude Code in auto mode: `claude --permission-mode auto` (recent versions start in auto mode by default; to make it your default everywhere, set `"permissions": { "defaultMode": "auto" }` in `~/.claude/settings.json`, since a project file can't set it).
 2. Type `/loop 15m /agent-run`.
 
-The loop runs only while that session stays open, and each pass does one step: pick a task, open a PR, or answer a review round. `.claude/settings.json` pre-approves the commands it repeats (tests, `backlog`, `gh pr`, pushes to `agent/` branches) and forbids merging, closing PRs, force-pushing and pushing to `main`. You merge.
+The loop runs only while that session stays open, and each pass does one step: pick a task, open a PR, or answer a review round. `.claude/settings.json` pre-approves the commands it repeats (tests, `backlog`, `gh pr`) and forbids merging and closing PRs. Pushes are left to auto mode's own check every time, since a prefix rule can't tell a push to `agent/…` from `agent/…:main` or a trailing `--force`. You merge.
 
 ## Other commands
 
