@@ -19,10 +19,12 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=api /out ./
 COPY --from=web /src/web/dist ./wwwroot
-# The public demo never sends notifications: anyone could register a push endpoint.
+# The public demo never sends notifications (anyone could register a push endpoint) and takes no new sign-ups.
+# Its test login comes from the host: Accounts__Demo__Email and Accounts__Demo__Password (GETTING_STARTED.md).
 ENV ASPNETCORE_ENVIRONMENT=Production \
     DataDirectory=/app/data \
-    Push__EnableDailyJob=false
+    Push__EnableDailyJob=false \
+    Accounts__AllowSignUps=false
 RUN mkdir -p /app/data && chown "$APP_UID" /app/data
 USER $APP_UID
 # Hosts such as Render say which port to listen on in PORT.

@@ -24,6 +24,9 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     {
         private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"eatup-test-{Guid.NewGuid():N}.db");
 
+        /// <summary>Written before the first client is made, it is the database the app starts with.</summary>
+        public string DbPath => _dbPath;
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Development");
@@ -46,8 +49,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     public ApiTests(Factory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
-        _client.DefaultRequestHeaders.Add(Endpoints.ClientHeader, "1");
+        _client = factory.CreateDemoClient();
     }
 
     [Fact]
@@ -82,7 +84,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
 
     private async Task<List<ConsumeEvent>> EventsAsync(Func<ConsumeEvent, bool> match)
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = await _factory.CreateDemoScopeAsync();
         var events = await scope.ServiceProvider.GetRequiredService<EatUpDb>().ConsumeEvents.AsNoTracking().ToListAsync();
         return events.Where(match).OrderBy(e => e.Id).ToList();
     }
@@ -130,8 +132,8 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     public async Task A_consume_that_lost_a_race_cannot_overwrite_the_winner()
     {
         var eggs = await AddEggsAsync();
-        using var firstScope = _factory.Services.CreateScope();
-        using var secondScope = _factory.Services.CreateScope();
+        using var firstScope = await _factory.CreateDemoScopeAsync();
+        using var secondScope = await _factory.CreateDemoScopeAsync();
         var first = firstScope.ServiceProvider.GetRequiredService<EatUpDb>();
         var second = secondScope.ServiceProvider.GetRequiredService<EatUpDb>();
         var firstCopy = (await first.Items.FindAsync(eggs.Id))!;
@@ -302,7 +304,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     [Fact]
     public async Task Writes_without_the_client_header_are_rejected()
     {
-        var bare = _factory.CreateClient(); // no X-EatUp header, like a request from another website
+        var bare = _factory.CreateDemoClient(withClientHeader: false); // like a request from another website
 
         Assert.Equal(HttpStatusCode.Forbidden, (await bare.PostAsync("/api/dev/reset-demo-data", null)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await bare.GetAsync("/api/profile")).StatusCode);
@@ -437,7 +439,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     }
 
     private HttpClient ClientWithProducts(FakeProductLookup lookup) =>
-        _factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IProductLookup>(lookup))).CreateClient();
+        _factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IProductLookup>(lookup))).CreateDemoClient();
 
     [Fact]
     public async Task Scanned_product_is_matched_to_the_catalogue()

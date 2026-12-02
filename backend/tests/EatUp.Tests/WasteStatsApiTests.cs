@@ -21,7 +21,7 @@ public class WasteStatsApiTests
     {
         using var factory = new ApiTests.Factory();
 
-        var stats = await factory.CreateClient().GetFromJsonAsync<WasteSummary>("/api/stats/waste", Json);
+        var stats = await factory.CreateDemoClient().GetFromJsonAsync<WasteSummary>("/api/stats/waste", Json);
 
         Assert.False(stats!.HasHistory);
     }
@@ -81,8 +81,7 @@ public class WasteStatsApiTests
     private static async Task<(WebApplicationFactory<Program> App, HttpClient Client)> InOsloAsync(ApiTests.Factory factory)
     {
         var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(JustAfterMidnightInOslo))));
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(Endpoints.ClientHeader, "1");
+        var client = app.CreateDemoClient();
         await client.PatchAsJsonAsync("/api/profile", new { timeZone = "Europe/Oslo" }, Json);
         return (app, client);
     }
@@ -98,7 +97,7 @@ public class WasteStatsApiTests
 
     private static async Task AddEventsAsync(WebApplicationFactory<Program> app, params ConsumeEvent[] events)
     {
-        using var scope = app.Services.CreateScope();
+        using var scope = await app.CreateDemoScopeAsync();
         var db = scope.ServiceProvider.GetRequiredService<EatUpDb>();
         db.ConsumeEvents.AddRange(events);
         await db.SaveChangesAsync();

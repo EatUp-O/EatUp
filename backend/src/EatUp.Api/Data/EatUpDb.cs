@@ -1,11 +1,18 @@
+using System.Linq.Expressions;
+using EatUp.Api.Accounts;
 using EatUp.Api.Domain;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace EatUp.Api.Data;
 
-public class EatUpDb(DbContextOptions<EatUpDb> options) : DbContext(options)
+public class EatUpDb(DbContextOptions<EatUpDb> options, CurrentUser currentUser) : IdentityDbContext<IdentityUser>(options)
 {
+    // Read by the query filters on every query, so each query sees the account of its own scope.
+    private string? CurrentUserId => currentUser.Id;
+
     public DbSet<FoodItem> Items => Set<FoodItem>();
     public DbSet<UserProfile> Profiles => Set<UserProfile>();
     public DbSet<PushSubscriptionRecord> PushSubscriptions => Set<PushSubscriptionRecord>();
@@ -16,6 +23,14 @@ public class EatUpDb(DbContextOptions<EatUpDb> options) : DbContext(options)
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        base.OnModelCreating(model);
+        OnlyForCurrentUser<FoodItem>(model);
+        OnlyForCurrentUser<UserProfile>(model);
+        OnlyForCurrentUser<ShoppingItem>(model);
+        OnlyForCurrentUser<PushSubscriptionRecord>(model);
+        OnlyForCurrentUser<ConsumeEvent>(model);
+        OnlyForCurrentUser<MealPlan>(model);
+
         model.Entity<FoodItem>(e =>
         {
             e.Property(i => i.Location).HasConversion<string>();
@@ -29,7 +44,7 @@ public class EatUpDb(DbContextOptions<EatUpDb> options) : DbContext(options)
 
         model.Entity<UserProfile>(e =>
         {
-            e.Property(p => p.Id).ValueGeneratedNever();
+            e.HasIndex(p => p.UserId).IsUnique();
             e.Property(p => p.Diet).HasConversion<string>();
             e.Property(p => p.Allergens).HasConversion(
                 list => string.Join(',', list),
@@ -48,7 +63,7 @@ public class EatUpDb(DbContextOptions<EatUpDb> options) : DbContext(options)
 
         model.Entity<MealPlan>(e =>
         {
-            e.HasIndex(p => p.WeekStart).IsUnique();
+            e.HasIndex(p => new { p.UserId, p.WeekStart }).IsUnique();
             e.HasMany(p => p.Meals).WithOne().HasForeignKey(m => m.MealPlanId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -60,6 +75,38 @@ public class EatUpDb(DbContextOptions<EatUpDb> options) : DbContext(options)
             e.ToTable(t => t.HasCheckConstraint("CK_PlannedMeals_RecipeOrFreeText", "(\"RecipeKey\" IS NULL) <> (\"FreeText\" IS NULL)"));
         });
 
+        // A device gets reminders for one account: the one that subscribed it last.
         model.Entity<PushSubscriptionRecord>().HasIndex(s => s.Endpoint).IsUnique();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        AssignNewRowsToCurrentUser();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override int SaveChanges()
+    {
+        AssignNewRowsToCurrentUser();
+        return base.SaveChanges();
+    }
+
+    private void AssignNewRowsToCurrentUser()
+    {
+        foreach (var entry in ChangeTracker.Entries<IOwnedByUser>().Where(e => e.State == EntityState.Added && e.Entity.UserId == ""))
+            entry.Entity.UserId = CurrentUserId ?? throw new InvalidOperationException($"A new {entry.Entity.GetType().Name} needs a signed-in user.");
+    }
+
+    // Built per type, because a filter written against the interface can't be translated to SQL.
+    private void OnlyForCurrentUser<T>(ModelBuilder model) where T : class, IOwnedByUser
+    {
+        var row = Expression.Parameter(typeof(T), "row");
+        var currentUserId = Expression.Property(Expression.Constant(this), nameof(CurrentUserId));
+        var filter = Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(row, nameof(IOwnedByUser.UserId)), currentUserId), row);
+        model.Entity<T>(e =>
+        {
+            e.HasQueryFilter(filter);
+            e.HasIndex(nameof(IOwnedByUser.UserId));
+        });
     }
 }

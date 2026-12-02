@@ -1,5 +1,7 @@
+using EatUp.Api.Accounts;
 using EatUp.Api.Data;
 using EatUp.Api.Domain;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -13,8 +15,15 @@ public sealed class DatabaseSetupTests : IDisposable
 
     private string DbPath => Path.Combine(_dataDir, "eatup.db");
 
-    private EatUpDb OpenDb() =>
-        new(new DbContextOptionsBuilder<EatUpDb>().UseSqlite($"Data Source={DbPath};Pooling=False").Options);
+    private EatUpDb OpenDb() => OpenDb(DbPath);
+
+    /// <summary>Signed in as a test account; reads of upgraded rows, which have no owner yet, use IgnoreQueryFilters.</summary>
+    public static EatUpDb OpenDb(string path)
+    {
+        var currentUser = new CurrentUser(new HttpContextAccessor());
+        currentUser.ActFor("test-account");
+        return new(new DbContextOptionsBuilder<EatUpDb>().UseSqlite($"Data Source={path};Pooling=False").Options, currentUser);
+    }
 
     private static FoodItem Milk() => new()
     {
@@ -57,7 +66,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
 
         await using var reopened = OpenDb();
-        Assert.Empty(reopened.Items);
+        Assert.Empty(reopened.Items.IgnoreQueryFilters());
         Assert.NotEmpty(await reopened.Database.GetAppliedMigrationsAsync());
         Assert.True(File.Exists(vapidPath));
     }
@@ -111,7 +120,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
 
         await using var reopened = OpenDb();
-        Assert.Single(reopened.Items);
+        Assert.Single(reopened.Items.IgnoreQueryFilters());
     }
 
     [Fact]
@@ -131,7 +140,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
 
         await using var reopened = OpenDb();
-        var bread = Assert.Single(reopened.ConsumeEvents);
+        var bread = Assert.Single(reopened.ConsumeEvents.IgnoreQueryFilters());
         Assert.Equal(("Bread", 2.0, "pcs", ConsumeOutcome.Discarded, discardedAt),
             (bread.ItemName, bread.Amount, bread.Unit, bread.Outcome, bread.ConsumedAt));
         Assert.NotNull(bread.FoodItemId);
@@ -145,17 +154,18 @@ public sealed class DatabaseSetupTests : IDisposable
         {
             await db.GetService<IMigrator>().MigrateAsync("20261124100549_AddMealPlans");
             var milkId = await InsertOldItemAsync(db, "Milk", "milk");
-            db.ConsumeEvents.AddRange(
-                new ConsumeEvent { FoodItemId = milkId, ItemName = "Milk", Amount = 0.25, Unit = "l", Outcome = ConsumeOutcome.Used, ConsumedAt = consumedAt },
-                new ConsumeEvent { FoodItemId = milkId, ItemName = "Milk", Amount = 0.25, Unit = "l", Outcome = ConsumeOutcome.Used, ConsumedAt = consumedAt });
-            await db.SaveChangesAsync();
+            for (var i = 0; i < 2; i++)
+                await db.Database.ExecuteSqlAsync($"""
+                    INSERT INTO ConsumeEvents (FoodItemId, ItemName, Amount, Unit, Outcome, ConsumedAt)
+                    VALUES ({milkId}, 'Milk', 0.25, 'l', 'Used', {consumedAt})
+                    """);
         }
 
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
-        await using (var db = OpenDb()) await db.Items.ExecuteDeleteAsync();
+        await using (var db = OpenDb()) await db.Items.IgnoreQueryFilters().ExecuteDeleteAsync();
 
         await using var reopened = OpenDb();
-        var events = await reopened.ConsumeEvents.ToListAsync();
+        var events = await reopened.ConsumeEvents.IgnoreQueryFilters().ToListAsync();
         Assert.Equal(2, events.Count);
         Assert.All(events, e => Assert.Equal((consumedAt, true), (e.ConsumedAt, e.FoodItemId is not null)));
     }
@@ -174,7 +184,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
 
         await using var reopened = OpenDb();
-        var items = await reopened.Items.ToListAsync();
+        var items = await reopened.Items.IgnoreQueryFilters().ToListAsync();
         Assert.Equal(catalog.Ingredients.Count + 1, items.Count);
         Assert.All(items, i => Assert.Equal(catalog.Find(i.IngredientKey)?.ExpiryKind ?? ExpiryKind.UseBy, i.ExpiryKind));
         Assert.All(items, i => Assert.Equal((2.0, new DateOnly(2026, 11, 10)), (i.Quantity, i.ExpiryDate)));
@@ -193,7 +203,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
 
         await using var reopened = OpenDb();
-        var items = await reopened.Items.ToListAsync();
+        var items = await reopened.Items.IgnoreQueryFilters().ToListAsync();
         Assert.Equal(2, items.Count);
         Assert.All(items, i => Assert.False(i.ExpiryEstimated));
         Assert.All(items, i => Assert.Equal((2.0, new DateOnly(2026, 11, 10), ExpiryKind.UseBy), (i.Quantity, i.ExpiryDate, i.ExpiryKind)));
@@ -213,7 +223,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await DatabaseSetup.PrepareAsync(db, NullLogger.Instance);
 
         await using var reopened = OpenDb();
-        var meal = await reopened.PlannedMeals.SingleAsync();
+        var meal = await reopened.PlannedMeals.IgnoreQueryFilters().SingleAsync();
         Assert.Equal((new DateOnly(2026, 11, 25), MealSlot.Dinner, "Pizza", false), (meal.Date, meal.Slot, meal.FreeText, meal.FastFood));
     }
 
@@ -235,7 +245,7 @@ public sealed class DatabaseSetupTests : IDisposable
         await using (var db = OpenDb()) await db.GetService<IMigrator>().MigrateAsync("20261124100549_AddMealPlans");
 
         await using var reopened = OpenDb();
-        var itemIds = await reopened.ConsumeEvents.OrderBy(e => e.Id).Select(e => e.FoodItemId).ToListAsync();
+        var itemIds = await reopened.ConsumeEvents.IgnoreQueryFilters().OrderBy(e => e.Id).Select(e => e.FoodItemId).ToListAsync();
         Assert.Equal([keptId, null], itemIds);
         var brokenLinks = await reopened.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM pragma_foreign_key_check('ConsumeEvents')").SingleAsync();
         Assert.Equal(0, brokenLinks);
@@ -263,7 +273,8 @@ public sealed class DatabaseSetupTests : IDisposable
             .SqlQueryRaw<string>("SELECT name AS Value FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
             .ToListAsync();
 #pragma warning disable EF1003 // Table names come from sqlite_master, and identifiers can't be SQL parameters.
-        foreach (var table in tables.Except(keep)) await db.Database.ExecuteSqlRawAsync("DROP TABLE \"" + table + "\"");
+        // Off for each drop: the account tables reference each other, and a table can't go before the ones pointing at it.
+        foreach (var table in tables.Except(keep)) await db.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF; DROP TABLE \"" + table + "\"");
 #pragma warning restore EF1003
     }
 

@@ -20,7 +20,7 @@ public class MealPlanApiTests : IClassFixture<ApiTests.Factory>
     public MealPlanApiTests(ApiTests.Factory factory)
     {
         _factory = factory;
-        _client = WithClientHeader(factory.CreateClient());
+        _client = factory.CreateDemoClient();
     }
 
     [Fact]
@@ -186,8 +186,8 @@ public class MealPlanApiTests : IClassFixture<ApiTests.Factory>
     {
         // Sunday 23:30 UTC is already Monday 00:30 in Oslo.
         var sundayNightUtc = new DateTimeOffset(2026, 11, 29, 23, 30, 0, TimeSpan.Zero);
-        var client = WithClientHeader(_factory.WithWebHostBuilder(b =>
-            b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(sundayNightUtc)))).CreateClient());
+        var client = _factory.WithWebHostBuilder(b =>
+            b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(sundayNightUtc)))).CreateDemoClient();
         await client.PatchAsJsonAsync("/api/profile", new { timeZone = "Europe/Oslo" }, Json);
 
         var plan = await client.GetFromJsonAsync<MealPlanDto>("/api/meal-plans/current", Json);
@@ -198,7 +198,7 @@ public class MealPlanApiTests : IClassFixture<ApiTests.Factory>
     [Fact]
     public async Task Planning_a_meal_needs_the_client_header()
     {
-        var bare = _factory.CreateClient();
+        var bare = _factory.CreateDemoClient(withClientHeader: false);
 
         var response = await bare.PostAsJsonAsync($"/api/meal-plans/{Monday:yyyy-MM-dd}/meals",
             new PlannedMealInput(Wednesday, MealSlot.Dinner, null, "Tacos"), Json);
@@ -221,12 +221,6 @@ public class MealPlanApiTests : IClassFixture<ApiTests.Factory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(field, out _), $"Expected an error for '{field}'.");
-    }
-
-    private static HttpClient WithClientHeader(HttpClient client)
-    {
-        client.DefaultRequestHeaders.Add(Endpoints.ClientHeader, "1");
-        return client;
     }
 
     private sealed class FixedTime(DateTimeOffset utcNow) : TimeProvider

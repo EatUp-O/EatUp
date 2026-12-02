@@ -59,6 +59,20 @@ export async function syncPush(): Promise<void> {
   if (subscription) await api.subscribe(subscription.toJSON())
 }
 
+/**
+ * This device's push endpoint, sent with the log-out so its reminders stop in the same request. Never blocks the log-out:
+ * getRegistration answers even when no service worker is registered, where `ready` would wait forever.
+ */
+export async function thisDeviceEndpoint(): Promise<string | null> {
+  try {
+    if (!isSupported()) return null
+    const registration = await navigator.serviceWorker.getRegistration()
+    return (await registration?.pushManager.getSubscription())?.endpoint ?? null
+  } catch {
+    return null
+  }
+}
+
 export function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padded = (base64 + '='.repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')
   const raw = atob(padded)

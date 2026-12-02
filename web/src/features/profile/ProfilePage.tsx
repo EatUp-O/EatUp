@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Allergen, type DietType, type Language, type Profile, type ProfileUpdate } from '../../api'
 import { language, languageNames, languages, localeOf, setLanguage, strings } from '../../strings'
 import { NotificationsCard } from '../push/NotificationsCard'
+import { AccountSection } from '../auth/AccountSection'
 import { WasteStatsSection } from './WasteStatsSection'
 
 const diets: DietType[] = ['Vegan', 'Vegetarian', 'Pescatarian', 'Flexitarian', 'Omnivore']
@@ -95,6 +96,8 @@ export function ProfilePage() {
       </section>
 
       <LanguagePicker onPick={(l) => pickLanguage(l)} />
+
+      <AccountSection />
 
       {save.isError && <p className="text-sm text-danger">{save.error.message}</p>}
       {saveLanguage.isError && <p className="text-sm text-danger">{saveLanguage.error.message}</p>}

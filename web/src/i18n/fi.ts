@@ -177,6 +177,29 @@ export const fi: Strings = {
     language: 'Kieli',
   },
 
+  auth: {
+    logInTitle: 'Kirjaudu sisään',
+    registerTitle: 'Luo tili',
+    welcome: 'Pidä kirjaa ruoistasi ja syö ne ennen kuin ne pilaantuvat.',
+    email: 'Sähköposti',
+    password: 'Salasana',
+    passwordHint: 'Vähintään 8 merkkiä.',
+    logIn: 'Kirjaudu',
+    register: 'Luo tili',
+    toRegister: 'Ei vielä tiliä? Luo tili',
+    toLogIn: 'Onko sinulla jo tili? Kirjaudu sisään',
+    or: 'tai',
+    wrongPassword: 'Väärä sähköposti tai salasana. Viiden väärän yrityksen jälkeen joudut odottamaan muutaman minuutin.',
+    signUpsClosed: 'Uusia tilejä ei voi luoda täällä.',
+    googleEmailTaken: 'Tällä sähköpostiosoitteella on jo tili. Kirjaudu sisään tilin salasanalla.',
+    continueAsDemo: 'Jatka demotilillä',
+    googleFailed: 'Kirjautuminen Googlella ei onnistunut. Yritä uudelleen tai kirjaudu sähköpostilla.',
+    retry: 'Yritä uudelleen',
+    account: 'Tili',
+    signedInAs: (email: string) => `Kirjautuneena: ${email}`,
+    logOut: 'Kirjaudu ulos',
+  },
+
   waste: {
     title: 'Ruokasi',
     thisMonth: (month: string) => inMonth(month),
@@ -249,6 +272,8 @@ export const fi: Strings = {
     date: 'Päivän on oltava valitulla viikolla.',
     recipeKey: 'Tätä reseptiä ei enää löydy.',
     freeText: 'Kirjoita enintään 200 merkkiä.',
+    email: 'Anna kelvollinen sähköpostiosoite. Jos osoitteella on jo tili, kirjaudu sisään.',
+    password: 'Käytä vähintään 8 merkkiä.',
   },
 
   daysLeft: (days: number) => {

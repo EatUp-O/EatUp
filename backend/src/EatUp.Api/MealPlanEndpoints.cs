@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using EatUp.Api.Accounts;
 using EatUp.Api.Data;
 using EatUp.Api.Domain;
 using EatUp.Api.Services;
@@ -69,13 +70,14 @@ public static class MealPlanEndpoints
             ? Results.Ok(ToDto(meal, catalog, (await pantry.GetProfileAsync()).LanguageOrDefault))
             : Results.NotFound();
 
-    private static async Task<IResult> AddMealAsync(DateOnly week, PlannedMealInput input, EatUpDb db, Pantry pantry, Catalog catalog)
+    private static async Task<IResult> AddMealAsync(
+        DateOnly week, PlannedMealInput input, EatUpDb db, Pantry pantry, Catalog catalog, CurrentUser currentUser)
     {
         var weekStart = MealPlanning.WeekStart(week);
         var choice = MealPlanning.Normalize(input.ToChoice(), catalog);
         if (MealPlanning.Validate(choice, weekStart, catalog) is { Count: > 0 } errors) return Results.ValidationProblem(errors);
 
-        var plan = await EnsurePlanAsync(db, weekStart);
+        var plan = await EnsurePlanAsync(db, weekStart, currentUser.Id!);
         var meal = Apply(new PlannedMeal(), choice);
         plan.Meals.Add(meal);
         await db.SaveChangesAsync();
@@ -101,9 +103,9 @@ public static class MealPlanEndpoints
             : Results.NotFound();
 
     // One atomic statement: first meals saved at the same moment would otherwise both insert the week and hit its unique index.
-    private static async Task<MealPlan> EnsurePlanAsync(EatUpDb db, DateOnly weekStart)
+    private static async Task<MealPlan> EnsurePlanAsync(EatUpDb db, DateOnly weekStart, string userId)
     {
-        await db.Database.ExecuteSqlAsync($"INSERT OR IGNORE INTO MealPlans (WeekStart) VALUES ({weekStart})");
+        await db.Database.ExecuteSqlAsync($"INSERT OR IGNORE INTO MealPlans (UserId, WeekStart) VALUES ({userId}, {weekStart})");
         return await db.MealPlans.SingleAsync(p => p.WeekStart == weekStart);
     }
 
