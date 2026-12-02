@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:02:00Z'
-updated_date: '2026-12-02T18:39:14Z'
+updated_date: '2026-12-02T18:56:59Z'
 labels:
   - backend
   - frontend
@@ -52,4 +52,7 @@ Product owner decisions (2026-11-30, in a Claude Code session):
 - Locally the app signs in automatically with the demo account, and the user can log out and switch accounts.
 - The existing single-user data moves to the demo account.
 - Start right after TASK-13.4 merges (ordinal 13450), before TASK-13.5, to avoid endpoint conflicts with the planner work. TASK-32 ships in the same PR (AC #5).
+
+Implemented (agent/task-16-accounts): Identity cookie accounts with own /api/auth endpoints (Accounts/AuthEndpoints.cs), per-account EF query filters (EatUpDb.OnlyForCurrentUser) with owner stamping, migration AddAccounts, demo account from Accounts:Demo (Accounts/DemoAccount.cs) that claims owner-less data and is seeded with demo food, per-account daily job, Google sign-in behind IGoogleTokenValidator. Web: AuthGate, LoginPage, GoogleButton, AccountSection, lib/session.ts. Checks: 358 xUnit (25 new in AccountApiTests), 105 Vitest, typecheck, 16 e2e, flow walk 23/23.
+Flow walk (new test "logging out and back in to the same kitchen"): profile-account OK/OK, login-page OK/OK, login-wrong-password OK/OK, register-page OK/OK, logged-back-in OK/OK (phone/desktop); existing steps all pass.
 <!-- SECTION:NOTES:END -->
