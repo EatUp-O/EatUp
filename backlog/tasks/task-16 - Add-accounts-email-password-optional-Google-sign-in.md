@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-05T13:02:00Z'
-updated_date: '2026-12-02T18:56:59Z'
+updated_date: '2026-12-02T20:02:15Z'
 labels:
   - backend
   - frontend
@@ -55,4 +55,6 @@ Product owner decisions (2026-11-30, in a Claude Code session):
 
 Implemented (agent/task-16-accounts): Identity cookie accounts with own /api/auth endpoints (Accounts/AuthEndpoints.cs), per-account EF query filters (EatUpDb.OnlyForCurrentUser) with owner stamping, migration AddAccounts, demo account from Accounts:Demo (Accounts/DemoAccount.cs) that claims owner-less data and is seeded with demo food, per-account daily job, Google sign-in behind IGoogleTokenValidator. Web: AuthGate, LoginPage, GoogleButton, AccountSection, lib/session.ts. Checks: 358 xUnit (25 new in AccountApiTests), 105 Vitest, typecheck, 16 e2e, flow walk 23/23.
 Flow walk (new test "logging out and back in to the same kitchen"): profile-account OK/OK, login-page OK/OK, login-wrong-password OK/OK, register-page OK/OK, logged-back-in OK/OK (phone/desktop); existing steps all pass.
+
+Agent blocked (PR #61, https://github.com/EatUp-O/EatUp/pull/61): 3 local Qodo rounds used; 13 findings fixed. Open and disputed: (High) syncProfile race on account switch - syncProfile only sends this device's time zone and language, which the next App mount sends anyway; fence with an AbortSignal if wanted. (Medium) 'signed-out devices may receive reminders' cites removed forgetThisDevice; logout now deletes the device's push subscription in the same request (Logging_out_with_the_device_stops_its_reminders_in_the_same_request). Question for the user: accept each risk with a reason, or have it fixed.
 <!-- SECTION:NOTES:END -->
