@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-29T17:40:00Z'
-updated_date: '2026-12-02T18:39:14Z'
+updated_date: '2026-12-02T18:57:00Z'
 labels:
   - devops
   - testing
@@ -30,3 +30,9 @@ The demo deploy (TASK-31) is watched by a Checkly browser check every hour: it o
 - [ ] #5 New sign-ups can be turned off on the demo deploy, so strangers cannot create accounts on the public test environment
 - [ ] #6 GETTING_STARTED.md says how to set the test login on the host and in Checkly
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented in the TASK-16 PR: Dockerfile sets Accounts__AllowSignUps=false; the demo login comes from Render env Accounts__Demo__Email/Password and is re-applied on every start; CI demo-container job signs in with a per-run random login and checks 401 anonymous, demo data, sign-ups 403. Checkly script web/e2e/demo-monitor.check.ts (sign-in in its own step, failure messages start "Sign-in step:"), verified against a Production-mode API. GETTING_STARTED.md documents Render and Checkly setup.
+<!-- SECTION:NOTES:END -->
