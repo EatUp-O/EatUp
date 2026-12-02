@@ -31,7 +31,7 @@ backlog task list --status "To Do" --labels ready-for-agent --ready --sort ordin
 None listed: print `IDLE` and stop. Otherwise go through them in order, changing nothing yet, and take the first one that isn't blocked by an open PR (AGENTS.md rule 8):
 
 1. Check the ticket with the `qodo-codebase-wisdom` skill: how the code its acceptance criteria touch works today, which files the change will touch, and whether the ticket's assumptions hold.
-2. List the files open PRs change: `gh pr list --state open --json number,files`. If one of the ticket's files is among them, note `TASK-X waits for #m` and go to the next ticket.
+2. List the files open PRs change: `gh pr list --state open --limit 1000 --json number,files`. If one of the ticket's files is among them, note `TASK-X waits for #m` and go to the next ticket.
 
 Call the first unblocked one TASK-N, and keep what the check found for your plan. All blocked: print `WAITING_PR:` with the notes and stop. A blocked ticket stays as it is, so a later pass picks it up once its PR has merged.
 

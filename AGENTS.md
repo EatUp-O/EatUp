@@ -76,7 +76,7 @@ The project is built on both, in zsh on macOS and Git Bash on Windows. Your envi
 
 ### 8. One open PR per file
 **Where:** before starting any change that will become a PR, by agents or people.
-**Rule:** list the files that open PRs change (`gh pr list --state open --json number,files`). If the planned change touches one of them, don't start it until that PR is merged: take other work, or tell the user which PR blocks it. Never branch from an unmerged branch.
+**Rule:** list the files that open PRs change (`gh pr list --state open --limit 1000 --json number,files`). If the planned change touches one of them, don't start it until that PR is merged: take other work, or tell the user which PR blocks it. Never branch from an unmerged branch.
 **Why:** two open PRs that edit the same file conflict as soon as the first merges, and resolving that costs a merge, a rerun of the checks and another review round.
 
 ## Project notes
