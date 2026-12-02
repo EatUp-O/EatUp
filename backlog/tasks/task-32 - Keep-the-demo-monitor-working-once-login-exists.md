@@ -1,10 +1,11 @@
 ---
 id: TASK-32
 title: Keep the demo monitor working once login exists
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-29T17:40:00Z'
-updated_date: '2026-12-02T17:21:32Z'
+updated_date: '2026-12-02T18:39:14Z'
 labels:
   - devops
   - testing
