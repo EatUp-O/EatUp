@@ -9,6 +9,13 @@ Food-waste PWA: track what's in the fridge, get reminded before it expires, get 
 - A change to anything on screen also goes through the `flow-walk` skill before it's done; the skill says when a change can skip the walk.
 - Reset local data: stop the app and delete `backend/data/eatup.db`.
 
+## Tools outside the repo
+
+- The project skills live in `.claude/skills/`. The Qodo skills (`qodo-review`, `qodo-review-resolver`, `qodo-codebase-wisdom`) are not in the repo: Qodo installs them per user in `~/.claude/skills/<name>/SKILL.md`, next to its CLI at `~/.qodo/bin/qodo`. Claude Code lists both sets as skills; an agent that doesn't load Claude Code skills reads that `SKILL.md` and follows it.
+- If a Qodo skill or the CLI is missing, don't skip the review: installing or logging in to Qodo is the user's step (`qodo agents install --agent claude-code`), so ask them and report the task NOT DONE under rule 7. `qodo agents status` reports Claude Code as not set up even when the skills are present, so check the files instead.
+- Arnica is a GitHub App; its findings arrive as PR review comments, with nothing to install.
+- Git Bash turns an argument starting with `/` into a Windows path, so post slash commands (`/agentic_review`, `/agent continue`) as `MSYS_NO_PATHCONV=1 gh pr comment <n> --body "/agentic_review"` and read the comment back.
+
 ## Picking up work
 
 - Next task: the first line of `backlog task list --status "To Do" --ready --sort ordinal --plain`. Ordinal is the agreed build order; `--ready` hides tasks whose dependencies aren't Done.
