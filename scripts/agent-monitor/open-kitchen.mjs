@@ -30,8 +30,11 @@ function isKitchenRunning() {
   })
 }
 
-function startDetached(file, args) {
-  spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: true }).unref()
+// A missing program (no browser opener on a server) only means no tab opens; the hook must never fail.
+export function startDetached(file, args) {
+  const child = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: true })
+  child.on('error', () => {})
+  child.unref()
 }
 
 async function openKitchen() {

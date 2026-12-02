@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { browserCommand, shouldOpenKitchen } from './open-kitchen.mjs'
+import { browserCommand, shouldOpenKitchen, startDetached } from './open-kitchen.mjs'
 
 describe('shouldOpenKitchen', () => {
   it('opens the kitchen when it is not running yet', () => {
@@ -23,5 +23,12 @@ describe('browserCommand', () => {
     assert.deepEqual(browserCommand('darwin', url), { file: 'open', args: [url] })
     assert.deepEqual(browserCommand('win32', url), { file: 'rundll32', args: ['url.dll,FileProtocolHandler', url] })
     assert.deepEqual(browserCommand('linux', url), { file: 'xdg-open', args: [url] })
+  })
+})
+
+describe('startDetached', () => {
+  it('skips quietly when the program is missing, such as xdg-open on a server', async () => {
+    startDetached('eatup-no-such-browser-opener', [])
+    await new Promise((resolve) => setTimeout(resolve, 300))
   })
 })
