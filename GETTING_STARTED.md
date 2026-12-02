@@ -138,9 +138,21 @@ See [PLAN.md](PLAN.md) for the roadmap and `docs/decisions.md` for decisions mad
 
 ## Watching the agents
 
-`npm run agents` opens a small kitchen on <http://localhost:5090>: every Claude Code session in this repo, and each of its subagents, is a cook. Cooking means running a tool, a ringing bell means it is waiting for you, napping means idle and plated means finished. It also shows the task from each branch name, recent events and, when `gh` is installed and logged in, the open agent PRs and their labels. The hooks in `.claude/settings.json` write the events to `~/.eatup-agents/events.jsonl` (names only, never file contents or commands); delete that folder to clear it.
+The first Claude Code session of the day opens a small kitchen in your browser, <http://localhost:5090> (or start it yourself with `npm run agents`; set `EATUP_KITCHEN=off` to stop it opening): every Claude Code session in this repo, and each of its subagents, is a cook. Cooking means running a tool, a ringing bell means it is waiting for you, napping means idle and plated means finished. It also shows the task from each branch name, recent events and, when `gh` is installed and logged in, the open agent PRs and their labels. The hooks in `.claude/settings.json` write the events to `~/.eatup-agents/events.jsonl` (names only, never file contents or commands); delete that folder to clear it.
 
-When an agent needs you, or `/agent-run` reaches Ready or Blocked, you get a desktop notification. To get it on your phone too:
+When an agent needs you, or `/agent-run` reaches Ready or Blocked, you get a desktop notification.
+
+### Away from your desk
+
+Claude Code can reach you in the Claude app on your phone, so you can answer the agent and see what's ready to merge from anywhere:
+
+1. Install the Claude app and allow its notifications.
+2. In Claude Code, run `/config` and turn on **Enable Remote Control for all sessions**, **Push when actions required** (approvals and questions) and **Push when Claude decides** (the agent's "✅ Ready to merge!" and "✋ The agent needs you").
+3. Open the session in the app (**Code** tab), or scan the QR code Claude Code shows.
+
+Answer a blocked agent right there in the app; it records your answer on the PR and carries on. Remote Control needs a Claude plan (Pro, Max, Team or Enterprise), not an API key, and your computer has to stay awake with the session open.
+
+Optional, without the Claude app: phone alerts through the free **ntfy** app.
 
 1. Install the free **ntfy** app (iOS or Android) and subscribe to a long random topic, e.g. `eatup-` followed by 20 random letters. Anyone who knows the topic can read it, so treat it as a secret and never commit it.
 2. Set it in your shell profile and restart the terminal and Claude Code:

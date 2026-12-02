@@ -40,8 +40,8 @@ The project is built on both, in zsh on macOS and Git Bash on Windows. Your envi
 
 ### 2. Terse replies
 **Where:** every reply to the user.
-**Rule:** one sentence; add one more short sentence only when something important (a failure, risk or decision the user must make) would otherwise be lost. Answer or result first. Skip what worked as expected; mention only failures, surprises and what the user must do. No headings, no file lists. The user asks when they want an explanation.
-**Why:** long replies bury the one line the user needs.
+**Rule:** one sentence; add one more short sentence only when something important (a failure, risk or decision the user must make) would otherwise be lost. Answer or result first. Skip what worked as expected; mention only failures, surprises and what the user must do. No headings, no file lists. The user asks when they want an explanation. Exception: anything new you deliver (a feature, page, command or tool, also from a subagent) gets a brief of 1–3 lines: what it is, where it lives and how to open or use it.
+**Why:** long replies bury the one line the user needs, and a new thing nobody was told about is lost.
 
 ### 3. Self-explaining code
 **Where:** all C# and TypeScript.
