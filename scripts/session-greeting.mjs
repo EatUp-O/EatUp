@@ -43,6 +43,14 @@ function readyLine(readyCount) {
   return `📋 ${readyCount} orders are on the rail, prepped and ready-for-agent.`
 }
 
+const TERMINAL_TEXT_COLOUR_NOT_DIM = '\x1b[22;39m'
+const RESET = '\x1b[0m'
+
+// Claude Code dims a hook's systemMessage; the terminal's own text colour stays readable on light and dark themes alike.
+export function undimmedOnItsOwnLine(text) {
+  return '\n' + text.split('\n').map((line) => TERMINAL_TEXT_COLOUR_NOT_DIM + line + RESET).join('\n')
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.stdout.write(JSON.stringify({ systemMessage: greeting(readyTaskCount()) }))
+  process.stdout.write(JSON.stringify({ systemMessage: undimmedOnItsOwnLine(greeting(readyTaskCount())) }))
 }
