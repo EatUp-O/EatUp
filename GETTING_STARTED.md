@@ -25,8 +25,10 @@ winget install --id GitHub.cli
 
 ```sh
 npm install -g backlog.md
-gh auth login
+gh auth login --scopes workflow
 ```
+
+`workflow` lets agents push changes to `.github/workflows/`; GitHub refuses those pushes without it.
 
 Qodo's review skills and CLI install per user, outside the repo (see `AGENTS.md` § Tools outside the repo).
 
@@ -98,6 +100,15 @@ The `Dockerfile` builds the web app and the API into one container, and CI check
 - It holds demo data only. Data lives in the container, and Render's free plan discards it on every redeploy, restart and wake-up after 15 idle minutes, so the demo begins again with fresh demo data. (A container you restart yourself with `docker restart` keeps its data.)
 - There is no login, so anyone with the address can change the demo. Never put your own food there. The demo never sends notifications, and it looks up at most 30 barcodes a minute.
 - Name it as a demo (for example `eatup-demo`).
+
+## Let the agent work through the backlog
+
+Claude Code greets you in this repo with the number of tasks labelled `ready-for-agent`. To have it work through them, one at a time, in auto mode:
+
+1. Start Claude Code in auto mode: `claude --permission-mode auto` (recent versions start in auto mode by default; to make it your default everywhere, set `"permissions": { "defaultMode": "auto" }` in `~/.claude/settings.json`, since a project file can't set it).
+2. Type `/loop 15m /agent-run`.
+
+The loop runs only while that session stays open, and each pass does one step: pick a task, open a PR, or answer a review round. `.claude/settings.json` pre-approves the commands it repeats (tests, `backlog`, `gh pr`) and forbids merging and closing PRs. Pushes are left to auto mode's own check every time, since a prefix rule can't tell a push to `agent/…` from `agent/…:main` or a trailing `--force`. You merge.
 
 ## Other commands
 

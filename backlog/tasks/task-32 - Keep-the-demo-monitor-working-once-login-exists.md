@@ -4,8 +4,10 @@ title: Keep the demo monitor working once login exists
 status: To Do
 assignee: []
 created_date: '2026-11-29T17:40:00Z'
+updated_date: '2026-12-02T17:21:32Z'
 labels:
-  - devops testing
+  - devops
+  - testing
 dependencies:
   - TASK-16
 priority: low

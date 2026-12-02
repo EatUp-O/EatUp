@@ -6,7 +6,8 @@
   ],
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,green \"dotnet run --project backend/src/EatUp.Api\" \"npm run dev -w web\"",
-    "test": "dotnet test backend && npm test -w web && npm run test:agents",
+    "test": "dotnet test backend && npm test -w web && npm run test:agents && npm run test:scripts",
+    "test:scripts": "node --test scripts/session-greeting.test.mjs",
     "test:agents": "node --test scripts/agent-monitor/reducer.test.mjs scripts/agent-monitor/event.test.mjs scripts/agent-monitor/alerts.test.mjs scripts/agent-monitor/log.test.mjs scripts/agent-monitor/settings.test.mjs",
     "agents": "node scripts/agent-monitor/server.mjs",
     "build": "dotnet build backend && npm run build -w web",
