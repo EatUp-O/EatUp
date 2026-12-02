@@ -4,12 +4,14 @@ title: Shared household inventory
 status: To Do
 assignee: []
 created_date: '2026-11-05T13:02:00Z'
+updated_date: '2026-12-02T17:21:32Z'
 labels:
   - backend
   - frontend
 milestone: m-4
 dependencies:
   - TASK-16
+  - TASK-19
 priority: low
 type: feature
 ordinal: 17000
