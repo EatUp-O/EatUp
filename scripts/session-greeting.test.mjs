@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { OPENERS, greeting, readyTaskCount } from './session-greeting.mjs'
+import { OPENERS, undimmedOnItsOwnLine, greeting, readyTaskCount } from './session-greeting.mjs'
 
 describe('readyTaskCount', () => {
   it('counts the ready tasks still to do', () => {
@@ -45,5 +45,12 @@ describe('greeting', () => {
 
   it('says when the tasks could not be counted', () => {
     assert.match(greeting(undefined), /couldn't count/)
+  })
+})
+
+describe('undimmedOnItsOwnLine', () => {
+  it('starts on a new line and undims every line in the terminal text colour', () => {
+    const lines = undimmedOnItsOwnLine('one\ntwo').split('\n')
+    assert.deepEqual(lines, ['', '\x1b[22;39mone\x1b[0m', '\x1b[22;39mtwo\x1b[0m'])
   })
 })
