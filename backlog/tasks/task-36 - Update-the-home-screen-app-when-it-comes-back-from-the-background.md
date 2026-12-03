@@ -5,6 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-03T11:49:00Z'
+updated_date: '2026-12-03T11:53:00Z'
 labels:
   - frontend
 dependencies: []
@@ -36,3 +37,9 @@ After PR #61 (accounts) was deployed, an iPhone with EatUp added to the home scr
 3. Vitest with a fake page (EventTarget) and fake timers.
 4. Flow walk skipped: no screen, style or text changes.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented web/src/lib/appUpdates.ts (keepAppUpdated) and wired it in main.tsx through registerSW onRegisteredSW; the existing autoUpdate mode reloads the app once the new service worker activates. Vitest: 4 new tests (visible again, hourly, hidden, failed look); the failed-look test uses a plain function because vi.fn watches promise settlement and would hide an uncaught rejection, and it fails the run when the catch is removed. Checks: npm test (370 xUnit, 115 Vitest, scripts), typecheck, lint, web build. Flow walk skipped: no screen, style or text changes. Quality gate blocked: Qodo CLI rejects the API key (invalid_token), so no local Qodo review ran.
+<!-- SECTION:NOTES:END -->
