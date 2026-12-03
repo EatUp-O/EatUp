@@ -4,7 +4,7 @@ title: Plan how households share and combine their data
 status: To Do
 assignee: []
 created_date: '2026-11-24T12:47:00Z'
-updated_date: '2026-11-30T09:20:00Z'
+updated_date: '2026-12-03T12:12:00Z'
 labels:
   - planning
   - ready-for-agent
@@ -30,4 +30,5 @@ Product owner decision (2026-11-30): an agent drafts the plan as a docs PR, and 
 - [ ] #4 TASK-16 and TASK-17 are updated or split to match the plan, and the decision is logged in docs/decisions.md
 - [ ] #5 The plan includes the test household and login the demo monitor signs in with (TASK-32)
 - [ ] #6 Members are profiles under one shared household login (product owner, 2026-11-29): one login, each member picks their profile, no separate sign-ins and no OAuth needed for members. The plan says which settings are per profile (e.g. language, diet and allergies, reminders) and how a profile is added, renamed and removed
+- [ ] #7 The plan weighs a member log-in with a username (product owner idea, 2026-12-03): the account owner gives a member a username and password inside the account, and logging in with it opens that member's profile in the household directly, without the profile picker, while the account's own email log-in still shows the picker. The plan says whether this replaces AC #6's "no separate sign-ins" and what a member may change (e.g. not the account, other members or the email)
 <!-- AC:END -->
