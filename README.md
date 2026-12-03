@@ -4,6 +4,15 @@
 
 We've all been there: the forgotten avocado gone brown on the counter, the cream cheese hiding behind the jam, the eggs you *meant* to use last week. EatUp keeps an eye on your fridge and pantry so you don't have to, and gives you a nudge while there's still time to do something delicious about it.
 
+## Try the demo
+
+Open **<https://eatup-demo.onrender.com>** and log in with:
+
+- **Email:** `demo@eatup.test`
+- **Password:** `we_dont_like_waste`
+
+It's a demo of this hobby project with test data, and everyone who logs in shares the same kitchen, so add, eat and bin whatever you like, but nothing personal. Every so often it starts over with fresh demo food. The first visit after a quiet spell can take a minute while the free server wakes up, and the demo doesn't send notifications.
+
 ## How it works
 
 1. **Add what you buy.** Milk, eggs, cream cheese, avocados: pop them in with their expiry date and where they live (fridge, freezer, pantry or counter). EatUp suggests a sensible expiry date for you.
@@ -61,6 +70,10 @@ Or just tell Claude what you want to do; the loop is optional.
 4. **Taste:** Qodo reviews it locally before the PR exists, then Qodo and Arnica review the PR. Every High and Medium finding gets fixed or argued with evidence, for at most three rounds.
 5. **Serve:** the PR is labelled `agent-ready` (or `agent-blocked` with a question for you), and you get the notification. You merge; merging finishes the task.
 
+### The mystery diner 🕵️
+
+Every hour, a robot diner drops in on the [live demo](#try-the-demo). [Checkly](https://www.checklyhq.com) opens it in a real browser, logs in with the very same demo login you can use, and checks that the spinach is still waiting under "Within 2 days" and the Cheddar under "Later". If the door is locked or a dish is missing, the head chef gets an email that says which step broke. Log in yourself and you see exactly what the robot sees: the same kitchen, the same food, the same login.
+
 ### House rules
 
 - The agent never merges, never pushes to `main`, never force-pushes and never closes a PR.
@@ -75,4 +88,5 @@ Or just tell Claude what you want to do; the loop is optional.
 | `.claude/skills/*-copywriter/` | Native Norwegian and Finnish copy checks |
 | `scripts/agent-monitor/` | The kitchen page, the hooks behind it and the alerts |
 | `scripts/session-greeting.mjs` | The greeting |
+| `web/e2e/demo-monitor.check.ts` | The mystery diner's hourly visit |
 | `.claude/settings.json` | The hooks, and which commands the loop may run without asking |
