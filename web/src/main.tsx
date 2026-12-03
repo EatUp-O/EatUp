@@ -7,13 +7,19 @@ import { App } from './App'
 import { ApiError } from './api'
 import { AuthGate } from './features/auth/AuthGate'
 import { accountKey } from './features/auth/session'
+import { keepAppUpdated } from './lib/appUpdates'
 import '@fontsource/caveat-brush/400.css'
 import '@fontsource/shantell-sans/400.css'
 import '@fontsource/shantell-sans/600.css'
 import '@fontsource/shantell-sans/700.css'
 import './index.css'
 
-registerSW({ immediate: true })
+registerSW({
+  immediate: true,
+  onRegisteredSW: (_url, registration) => {
+    if (registration) keepAppUpdated(registration)
+  },
+})
 
 const queryClient: QueryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
