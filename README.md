@@ -4,6 +4,15 @@
 
 We've all been there: the forgotten avocado gone brown on the counter, the cream cheese hiding behind the jam, the eggs you *meant* to use last week. EatUp keeps an eye on your fridge and pantry so you don't have to, and gives you a nudge while there's still time to do something delicious about it.
 
+## Try the demo
+
+Open **<https://eatup-demo.onrender.com>** and log in with:
+
+- **Email:** `demo@eatup.test`
+- **Password:** `we_dont_like_waste`
+
+It's a demo of this hobby project with test data, and everyone who logs in shares the same kitchen, so add, eat and bin whatever you like, but nothing personal. Every so often it starts over with fresh demo food. The first visit after a quiet spell can take a minute while the free server wakes up, and the demo doesn't send notifications.
+
 ## How it works
 
 1. **Add what you buy.** Milk, eggs, cream cheese, avocados: pop them in with their expiry date and where they live (fridge, freezer, pantry or counter). EatUp suggests a sensible expiry date for you.

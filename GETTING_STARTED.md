@@ -104,7 +104,7 @@ The `Dockerfile` builds the web app and the API into one container, and CI check
 | `Accounts__Demo__Email` | an address for the test login, e.g. `monitor@eatup-demo.test` (it is never mailed) |
 | `Accounts__Demo__Password` | a long random password, e.g. from `openssl rand -hex 16` |
 
-Keep both out of the repo. On every start the demo makes this test account with fresh demo food, and the password follows whatever Render holds, so you can change it there at any time. Caveats:
+EatUp's own demo shares its login in the [README](README.md#try-the-demo) so anyone can have a look; for a deploy of your own, keep both out of the repo. On every start the demo makes this test account with fresh demo food, and the password follows whatever Render holds, so you can change it there at any time. Caveats:
 
 - It holds demo data only. Data lives in the container, and Render's free plan discards it on every redeploy, restart and wake-up after 15 idle minutes, so the demo begins again with fresh demo data. (A container you restart yourself with `docker restart` keeps its data.)
 - Sign-ups are off (`Accounts__AllowSignUps=false` in the `Dockerfile`), so strangers can't make accounts; only the test login gets in. Never put your own food there. The demo never sends notifications, and it looks up at most 30 barcodes a minute.
