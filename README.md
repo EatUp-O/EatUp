@@ -70,6 +70,10 @@ Or just tell Claude what you want to do; the loop is optional.
 4. **Taste:** Qodo reviews it locally before the PR exists, then Qodo and Arnica review the PR. Every High and Medium finding gets fixed or argued with evidence, for at most three rounds.
 5. **Serve:** the PR is labelled `agent-ready` (or `agent-blocked` with a question for you), and you get the notification. You merge; merging finishes the task.
 
+### The mystery diner 🕵️
+
+Every hour, a robot diner drops in on the [live demo](#try-the-demo). [Checkly](https://www.checklyhq.com) opens it in a real browser, logs in with the very same demo login you can use, and checks that the spinach is still waiting under "Within 2 days" and the Cheddar under "Later". If the door is locked or a dish is missing, the head chef gets an email that says which step broke. Log in yourself and you see exactly what the robot sees: the same kitchen, the same food, the same login.
+
 ### House rules
 
 - The agent never merges, never pushes to `main`, never force-pushes and never closes a PR.
@@ -84,4 +88,5 @@ Or just tell Claude what you want to do; the loop is optional.
 | `.claude/skills/*-copywriter/` | Native Norwegian and Finnish copy checks |
 | `scripts/agent-monitor/` | The kitchen page, the hooks behind it and the alerts |
 | `scripts/session-greeting.mjs` | The greeting |
+| `web/e2e/demo-monitor.check.ts` | The mystery diner's hourly visit |
 | `.claude/settings.json` | The hooks, and which commands the loop may run without asking |
